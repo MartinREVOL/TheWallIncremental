@@ -3,6 +3,8 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "TWIWall.h"
+#include "Ability/AbilityScripts/TWILittleWallAbility.h"
 #include "Components/BoxComponent.h"
 #include "Components/TWIStatComponent.h"
 #include "GameFramework/Actor.h"
@@ -17,6 +19,10 @@ class THEWALLINCREMENTAL_API ATWIEnemy : public AActor
 private:
 	// ====== Variables ======
 	AActor* TargetWall = nullptr;
+	FTimerHandle WallDamageTimerHandle;
+	ATWIWall* WallInContact = nullptr;
+	FTimerHandle LittleWallDamageTimerHandle;
+	ATWILittleWallAbility* LittleWallInContact = nullptr;
 
 protected:
 	// Called when the game starts or when spawned
@@ -50,7 +56,13 @@ public:
 	void MoveToWall();
 
 	UFUNCTION(BlueprintCallable, Category = "Enemy")
-	void ApplyDamage(float Amount);
+	void ReceiveDamage(float Amount);
+
+	UFUNCTION(BlueprintCallable, Category = "Enemy")
+	void DealWallDamage();
+
+	UFUNCTION(BlueprintCallable, Category = "Enemy")
+	void DealLittleWallDamage();
 
 	UFUNCTION(BlueprintCallable, Category = "Enemy")
 	bool IsAlive() const;

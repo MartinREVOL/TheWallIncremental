@@ -4,6 +4,7 @@
 #include "TheWallIncremental/Public/Characters/TWIWall.h"
 
 #include "Data/TWILogCategory.h"
+#include "Wave/TWIWaveSubsystem.h"
 
 
 // Sets default values
@@ -23,6 +24,8 @@ ATWIWall::ATWIWall()
 	StatComponent = CreateDefaultSubobject<UTWIStatComponent>(TEXT("StatComponent"));
 	StatComponent->InitializeStat(EStat::MaxHP, 100.f);
 	StatComponent->InitializeStat(EStat::HP, 0.f);
+
+	OnDestroyed.AddDynamic(this, &ATWIWall::OnWallDestroyed);
 }
 
 // Called when the game starts or when spawned
@@ -45,10 +48,10 @@ void ATWIWall::Tick(float DeltaTime)
 	Super::Tick(DeltaTime);
 }
 
-void ATWIWall::ApplyDamage(float Amount)
+void ATWIWall::ReceiveDamage(float Amount)
 {
 	StatComponent->AddToStat(EStat::HP, -Amount);
-	UE_LOG(LogWall, Log, TEXT("Wall took %f damage"), Amount);
+	UE_LOG(TWIWall, Log, TEXT("Wall took %f damage"), Amount);
 	if (!IsAlive())
 		DestroyWall();
 }
@@ -60,7 +63,15 @@ bool ATWIWall::IsAlive() const
 
 void ATWIWall::DestroyWall()
 {
-	UE_LOG(LogWall, Log, TEXT("Wall Destroyed"));
+	UE_LOG(TWIWall, Log, TEXT("Wall Destroyed"));
 	Destroy();
+}
+
+void ATWIWall::OnWallDestroyed(AActor* DestroyedActor)
+{
+	if (UTWIWaveSubsystem* WaveSubsystem = GetWorld()->GetSubsystem<UTWIWaveSubsystem>())
+	{
+		WaveSubsystem->EndGame();
+	}
 }
 

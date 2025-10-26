@@ -32,7 +32,7 @@ float UTWIStatComponent::GetStat(EStat Stat) const
 	if (HasStat(Stat))
 		return Stats[Stat];
 
-	UE_LOG(LogStatComponent, Error, TEXT("Stat %s not found"), *StaticEnum<EStat>()->GetNameStringByValue(static_cast<int64>(Stat)));
+	UE_LOG(TWIStatComponent, Error, TEXT("Stat %s not found"), *StaticEnum<EStat>()->GetNameStringByValue(static_cast<int64>(Stat)));
 	return 0.0f;
 }
 
@@ -56,6 +56,6 @@ void UTWIStatComponent::SetStat(EStat Stat, float Value)
 void UTWIStatComponent::InitializeStat(EStat Stat, float Value)
 {
 	Stats.Add(Stat, Value);
-	UE_LOG(LogStatComponent, Log, TEXT("Stat %s initialized with value %f"), *StaticEnum<EStat>()->GetNameStringByValue(static_cast<int64>(Stat)), Value);
+	UE_LOG(TWIStatComponent, Log, TEXT("Stat %s initialized with value %f"), *StaticEnum<EStat>()->GetNameStringByValue(static_cast<int64>(Stat)), Value);
 }
 

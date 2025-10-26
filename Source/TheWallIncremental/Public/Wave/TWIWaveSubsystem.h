@@ -20,6 +20,7 @@ private:
 	int WaveIndex = 0;
 	UTWIWaveConfig* WaveConfig = nullptr;
 	TWeakObjectPtr<ATWISpawnZone> SpawnZone = nullptr;
+	AActor* TargetWall = nullptr;
 	FTimerHandle SpawnTimerHandle;
 	FTimerHandle NextWaveHandle;
 	int32 SpawnedEnemies = 0;
@@ -49,4 +50,7 @@ public:
 	
 	UFUNCTION(BlueprintCallable, Category = "Wave")
 	float GetScaledSpawnRate() const;
+	
+	UFUNCTION(BlueprintCallable, Category = "Wave")
+	float GetTimeBetweenEnemyDamage() const;
 };

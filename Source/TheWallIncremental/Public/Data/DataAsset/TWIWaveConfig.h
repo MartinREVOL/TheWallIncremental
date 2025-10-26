@@ -26,6 +26,10 @@ public:
 																			ToolTip="Percentage of time between each enemy spawn (0.1 = 10% less each wave)."))
 	float EnemiesSpawnRateScaling = 0.1f;
 	
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Wave|Enemy", meta=(ClampMin="0.0", ClampMax="100.0", UIMin="0.0", UIMax="100.0",
+																			ToolTip="Time in seconds between each attack of an enemy. Attack, wait X seconds, then attack again and repeat."))
+	float TimeBetweenEnemyDamage = 3.f;
+	
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Wave|Spawning", meta=(ClampMin="0.0"))
 	int EnemiesPerWave = 50;
 	

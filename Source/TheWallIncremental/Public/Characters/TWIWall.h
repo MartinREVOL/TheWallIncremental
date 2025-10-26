@@ -32,11 +32,14 @@ public:
 
 	// ====== Functions ======
 	UFUNCTION(BlueprintCallable, Category = "Wall")
-	void ApplyDamage(float Amount);
+	void ReceiveDamage(float Amount);
 
 	UFUNCTION(BlueprintCallable, Category = "Wall")
 	bool IsAlive() const;
 
 	UFUNCTION(BlueprintCallable, Category = "Wall")
 	void DestroyWall();
+	
+	UFUNCTION(BlueprintCallable, Category = "Wall")
+	void OnWallDestroyed(AActor* DestroyedActor);
 };

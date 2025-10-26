@@ -13,10 +13,6 @@ class THEWALLINCREMENTAL_API ATWISpawnZone : public AActor
 {
 	GENERATED_BODY()
 
-public:
-	// Sets default values for this actor's properties
-	ATWISpawnZone();
-
 protected:
 	// Called when the game starts or when spawned
 	virtual void BeginPlay() override;
@@ -32,7 +28,7 @@ protected:
 	UArrowComponent* DirectionIndicator;
 
 public:
-	// Called every frame
+	ATWISpawnZone();
 	virtual void Tick(float DeltaTime) override;
 
 	UFUNCTION(BlueprintCallable, Category = "Spawn")

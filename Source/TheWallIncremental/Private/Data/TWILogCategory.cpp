@@ -1,8 +1,8 @@
 ﻿#include "TheWallIncremental/Public/Data/TWILogCategory.h"
 
-DEFINE_LOG_CATEGORY(LogResourceSubsystem);
-DEFINE_LOG_CATEGORY(LogWaveSubsystem);
-DEFINE_LOG_CATEGORY(LogStatComponent);
-DEFINE_LOG_CATEGORY(LogEnemy);
-DEFINE_LOG_CATEGORY(LogWall);
-DEFINE_LOG_CATEGORY(LogAbility);
+DEFINE_LOG_CATEGORY(TWIResourceSubsystem);
+DEFINE_LOG_CATEGORY(TWIWaveSubsystem);
+DEFINE_LOG_CATEGORY(TWIStatComponent);
+DEFINE_LOG_CATEGORY(TWIEnemy);
+DEFINE_LOG_CATEGORY(TWIWall);
+DEFINE_LOG_CATEGORY(TWIAbility);

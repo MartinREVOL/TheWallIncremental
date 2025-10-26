@@ -7,6 +7,7 @@
 #include "Data/TWILogCategory.h"
 #include "GameFramework/FloatingPawnMovement.h"
 #include "Kismet/GameplayStatics.h"
+#include "Wave/TWIWaveSubsystem.h"
 
 
 // Sets default values
@@ -54,7 +55,14 @@ void ATWIEnemy::BeginPlay()
 	if (FoundWalls.Num() > 0)
 		TargetWall = Cast<ATWIWall>(FoundWalls[0]);
 	else
-		UE_LOG(LogEnemy, Warning, TEXT("No wall found for enemy to move toward!"));
+		UE_LOG(TWIEnemy, Warning, TEXT("No wall found for enemy to move toward!"));
+
+	if (!TargetWall) return;
+
+	// Initialize the direction in which the enemy will go towards
+	FVector WallForward = TargetWall->GetActorForwardVector();
+	FVector EnemyForward = -WallForward;
+	SetActorRotation(EnemyForward.Rotation());
 }
 
 // Called every frame
@@ -66,22 +74,45 @@ void ATWIEnemy::Tick(float DeltaTime)
 
 void ATWIEnemy::MoveToWall()
 {
-	if (!TargetWall) return;
+	if (!IsValid(TargetWall)) return;
 
-	FVector Direction = (TargetWall->GetActorLocation() - GetActorLocation()).GetSafeNormal();
 	float Speed = StatComponent->GetStat(EStat::Speed);
-
-	// Utilise directement la physique du mouvement
-	FVector NewLocation = GetActorLocation() + Direction * Speed * GetWorld()->GetDeltaSeconds();
+	FVector NewLocation = GetActorLocation() + GetActorForwardVector() * Speed * GetWorld()->GetDeltaSeconds();
 	SetActorLocation(NewLocation, true);
 }
 
-void ATWIEnemy::ApplyDamage(float Amount)
+void ATWIEnemy::ReceiveDamage(float Amount)
 {
 	StatComponent->AddToStat(EStat::HP, -Amount);
-	UE_LOG(LogEnemy, Log, TEXT("Enemy took %f damage"), Amount);
+	UE_LOG(TWIEnemy, Log, TEXT("Enemy took %f damage"), Amount);
 	if (!IsAlive())
 		DestroyEnemy();
+}
+
+void ATWIEnemy::DealWallDamage()
+{
+	if (!IsAlive() || !WallInContact || !IsValid(WallInContact))
+	{
+		GetWorld()->GetTimerManager().ClearTimer(WallDamageTimerHandle);
+		WallInContact = nullptr;
+		return;
+	}
+
+	WallInContact->ReceiveDamage(DamageOnHit);
+	UE_LOG(TWIEnemy, Log, TEXT("Enemy dealing %f damage to wall"), DamageOnHit);
+}
+
+void ATWIEnemy::DealLittleWallDamage()
+{
+	if (!IsAlive() || !LittleWallInContact || !IsValid(LittleWallInContact))
+	{
+		GetWorld()->GetTimerManager().ClearTimer(LittleWallDamageTimerHandle);
+		LittleWallInContact = nullptr;
+		return;
+	}
+
+	// LittleWallInContact->ReceiveDamage(DamageOnHit);
+	UE_LOG(TWIEnemy, Log, TEXT("Enemy dealing %f damage to little wall"), DamageOnHit);
 }
 
 bool ATWIEnemy::IsAlive() const
@@ -96,7 +127,8 @@ void ATWIEnemy::UpgradeHealth(float Amount)
 
 void ATWIEnemy::DestroyEnemy()
 {
-	UE_LOG(LogEnemy, Log, TEXT("Enemy Destroyed"));
+	UE_LOG(TWIEnemy, Log, TEXT("Enemy Destroyed"));
+	GetWorld()->GetTimerManager().ClearAllTimersForObject(this);
 	Destroy();
 }
 
@@ -104,13 +136,39 @@ void ATWIEnemy::OnHitWall(UPrimitiveComponent* HitComp, AActor* OtherActor, UPri
 {
 	if (OtherActor && OtherActor->IsA(ATWIWall::StaticClass()))
 	{
-		if (ATWIWall* Wall = Cast<ATWIWall>(OtherActor))
-			Wall->ApplyDamage(DamageOnHit);
+		ATWIWall* Wall = Cast<ATWIWall>(OtherActor);
+		if (!Wall) return;
+
+		WallInContact = Wall;
+
+		if (!GetWorld()->GetTimerManager().IsTimerActive(WallDamageTimerHandle))
+		{
+			GetWorld()->GetTimerManager().SetTimer(
+				WallDamageTimerHandle,
+				this,
+				&ATWIEnemy::DealWallDamage,
+				GetWorld()->GetSubsystem<UTWIWaveSubsystem>()->GetTimeBetweenEnemyDamage(),
+				false
+				);
+		}
 	}
 	// else if (OtherActor && OtherActor->IsA(ATWILittleWallAbility::StaticClass()))
 	// {
-	// 	if (ATWILittleWallAbility* LittleWall = Cast<ATWILittleWallAbility>(OtherActor))
-	// 		LittleWall->ApplyDamage(DamageOnHit);
+	// 	ATWILittleWallAbility* LittleWall = Cast<ATWILittleWallAbility>(OtherActor);
+	// 	if (!LittleWall) return;
+	//
+	// 	LittleWallInContact = LittleWall;
+	//
+	// 	if (!GetWorld()->GetTimerManager().IsTimerActive(LittleWallDamageTimerHandle))
+	// 	{
+	// 		GetWorld()->GetTimerManager().SetTimer(
+	// 			LittleWallDamageTimerHandle,
+	// 			this,
+	// 			&ATWIEnemy::DealLittleWallDamage,
+	// 			GetWorld()->GetSubsystem<UTWIWaveSubsystem>()->GetTimeBetweenEnemyDamage(),
+	// 			false
+	// 			);
+	// 	}
 	// }
 }
 
