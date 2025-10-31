@@ -25,5 +25,5 @@ protected:
 
 public:
 	UFUNCTION(BlueprintCallable, Category="Wall")
-	void ApplyDamage(float Amount);
+	void ReceiveDamage(float Amount);
 };

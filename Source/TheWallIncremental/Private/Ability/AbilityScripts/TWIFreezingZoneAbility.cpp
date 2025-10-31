@@ -34,7 +34,7 @@ void ATWIFreezingZoneAbility::OnEnemyEnter(ATWIEnemy* Enemy)
 		{
 			const float cur = SC->GetStat(EStat::Speed);
 			const float delta = -cur * SlowPercent;
-			SC->ModifyStat(EStat::Speed, delta);
+			SC->AddStat(EStat::Speed, delta);
 			AppliedSlow.Add(Enemy, delta);
 		}
 	}
@@ -47,7 +47,7 @@ void ATWIFreezingZoneAbility::OnEnemyExit(ATWIEnemy* Enemy)
 	{
 		if (UTWIStatComponent* SC = Enemy->FindComponentByClass<UTWIStatComponent>())
 		{
-			SC->ModifyStat(EStat::Speed, -(*Delta));
+			SC->AddStat(EStat::Speed, -(*Delta));
 		}
 		AppliedSlow.Remove(Enemy);
 	}

@@ -30,7 +30,7 @@ void ATWILittleWallAbility::OnActivate()
 	}
 }
 
-void ATWILittleWallAbility::ApplyDamage(float Amount)
+void ATWILittleWallAbility::ReceiveDamage(float Amount)
 {
 	CurrentHP = FMath::Max(0.f, CurrentHP - Amount);
 	if (CurrentHP <= 0.f)
