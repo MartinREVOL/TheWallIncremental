@@ -1,14 +1,10 @@
-﻿// Private/Ability/TWIAbilityContainer.cpp
-#include "Ability/TWIAbilityContainer.h"
-#include "Ability/TWIAbility.h"
-#include "Resources/TWIResourceSubsystem.h"
+﻿#include "Ability/TWIAbilityContainer.h"
+#include "Characters/TWIEnemy.h"
 #include "Characters/TWIPlayerController.h"
-#include "Curves/CurveFloat.h"
-#include "Engine/World.h"
 
 void UTWIAbilityContainer::Initialize()
 {
-	for (const FAbility& A : Progressions)
+	for (const FAbilityStat& A : Progressions)
 	{
 		if (!Levels.Contains(A.Stat))
 		{
@@ -21,9 +17,9 @@ void UTWIAbilityContainer::Initialize()
 	}
 }
 
-const FAbility* UTWIAbilityContainer::FindCurve(EAbilityStat Stat) const
+const FAbilityStat* UTWIAbilityContainer::FindCurve(EAbilityStat Stat) const
 {
-	for (const FAbility& A : Progressions)
+	for (const FAbilityStat& A : Progressions)
 	{
 		if (A.Stat == Stat) return &A;
 	}
@@ -51,7 +47,7 @@ float UTWIAbilityContainer::EvalCurveFloat(const UCurveBase* Curve, float InX) c
 
 float UTWIAbilityContainer::GetStatValue(EAbilityStat Stat) const
 {
-	const FAbility* C = FindCurve(Stat);
+	const FAbilityStat* C = FindCurve(Stat);
 	if (!C) return 0.f;
 
 	const int32* LevelPtr = Levels.Find(Stat);
@@ -61,7 +57,7 @@ float UTWIAbilityContainer::GetStatValue(EAbilityStat Stat) const
 
 int32 UTWIAbilityContainer::GetUpgradeCost(EAbilityStat Stat) const
 {
-	const FAbility* C = FindCurve(Stat);
+	const FAbilityStat* C = FindCurve(Stat);
 	if (!C) return 0;
 
 	const int32 NextLevel = (Levels.Contains(Stat) ? Levels[Stat] + 1 : 2);

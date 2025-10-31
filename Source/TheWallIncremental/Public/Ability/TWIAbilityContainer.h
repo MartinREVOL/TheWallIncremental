@@ -1,12 +1,10 @@
 ﻿#pragma once
 
 #include "CoreMinimal.h"
-#include "UObject/Object.h"
-#include "TheWallIncremental/Public/Data/Types.h" // EAbilityStat, FAbility
-#include "TheWallIncremental/Public/Resources/TWIResourceSubsystem.h"
-#include "TheWallIncremental/Public/Ability/TWIAbility.h"
+#include "TWIAbility.h"
+#include "Data/Types.h"
+#include "Resources/TWIResourceSubsystem.h"
 #include "TWIAbilityContainer.generated.h"
-
 
 UCLASS(BlueprintType, Blueprintable)
 class UTWIAbilityContainer : public UObject
@@ -24,7 +22,7 @@ public:
 
 	/** Progressions des stats et coûts (via courbes) */
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="Ability")
-	TArray<FAbility> Progressions;
+	TArray<FAbilityStat> Progressions;
 
 	/** Niveau courant par stat (x de la courbe). Par défaut on part à 1. */
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Runtime")
@@ -68,7 +66,7 @@ public:
 	float GetCooldownRemaining() const;
 
 protected:
-	const FAbility* FindCurve(EAbilityStat Stat) const;
+	const FAbilityStat* FindCurve(EAbilityStat Stat) const;
 	void EnsureLevelInit(EAbilityStat Stat);
 	float EvalCurveFloat(const UCurveBase* Curve, float InX) const;
 };

@@ -12,7 +12,7 @@ void ATWIExplosiveWaveAbility::OnActivate()
 	const float R = FMath::Max(10.f, Radius * LocalRadiusMultiplier);
 	ForEachEnemyInRadius([&](ATWIEnemy* E)
 	{
-		E->ApplyDamage(1e9f); // kill immédiat
+		E->ReceiveDamage(1e9f); // kill immédiat
 	}, R);
 
 	DestroyAbility();

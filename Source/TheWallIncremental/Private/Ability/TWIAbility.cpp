@@ -1,9 +1,7 @@
 ﻿#include "Ability/TWIAbility.h"
-#include "Components/SphereComponent.h"
+#include "Characters/TWIEnemy.h"
+#include "Characters/TWIPlayerController.h"
 #include "Kismet/GameplayStatics.h"
-// Ajuste ces includes :
-#include "Characters/TWIEnemy.h"          // ATWIEnemy avec IsAlive(), TakeDamage(float)
-#include "GameFramework/Character.h"
 
 ATWIAbility::ATWIAbility()
 {
@@ -135,6 +133,6 @@ void ATWIAbility::DealDamageInRadius(float InRadius, float Damage) const
 {
 	ForEachEnemyInRadius([&](ATWIEnemy* E)
 	{
-		E->ApplyDamage(Damage);
+		E->ReceiveDamage(Damage);
 	}, InRadius);
 }

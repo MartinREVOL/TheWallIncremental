@@ -20,7 +20,7 @@ void ATWIFreezingZoneAbility::OnLogicTick()
 	{
 		if (ATWIEnemy* Enemy = E.Get())
 		{
-			Enemy->ApplyDamage(DamagePerTick);
+			Enemy->ReceiveDamage(DamagePerTick);
 		}
 	}
 }
@@ -34,7 +34,7 @@ void ATWIFreezingZoneAbility::OnEnemyEnter(ATWIEnemy* Enemy)
 		{
 			const float cur = SC->GetStat(EStat::Speed);
 			const float delta = -cur * SlowPercent;
-			SC->AddStat(EStat::Speed, delta);
+			SC->InitializeStat(EStat::Speed, delta);
 			AppliedSlow.Add(Enemy, delta);
 		}
 	}
@@ -47,7 +47,7 @@ void ATWIFreezingZoneAbility::OnEnemyExit(ATWIEnemy* Enemy)
 	{
 		if (UTWIStatComponent* SC = Enemy->FindComponentByClass<UTWIStatComponent>())
 		{
-			SC->AddStat(EStat::Speed, -(*Delta));
+			SC->InitializeStat(EStat::Speed, -(*Delta));
 		}
 		AppliedSlow.Remove(Enemy);
 	}

@@ -8,6 +8,10 @@ ATWICycloneAbility::ATWICycloneAbility()
 	RadiusMultiplier = 1.4f; // plus grand par défaut
 }
 
+ATWICycloneAbility::ATWICycloneAbility(const FObjectInitializer&)
+{
+}
+
 void ATWICycloneAbility::OnActivate()
 {
 	Super::OnActivate();
@@ -38,7 +42,7 @@ void ATWICycloneAbility::OnLogicTick()
 	{
 		if (ATWIEnemy* Enemy = E.Get())
 		{
-			Enemy->ApplyDamage(DamagePerTick);
+			Enemy->ReceiveDamage(DamagePerTick);
 		}
 	}
 }

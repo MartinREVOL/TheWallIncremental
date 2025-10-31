@@ -18,7 +18,7 @@ void ATWIPoisonBombAbility::OnLogicTick()
 	{
 		if (ATWIEnemy* Enemy = E.Get())
 		{
-			Enemy->ApplyDamage(DamagePerTick);
+			Enemy->ReceiveDamage(DamagePerTick);
 		}
 	}
 }

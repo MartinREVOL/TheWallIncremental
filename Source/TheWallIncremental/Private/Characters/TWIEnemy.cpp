@@ -103,7 +103,7 @@ void ATWIEnemy::DealWallDamage()
 
 void ATWIEnemy::DealLittleWallDamage()
 {
-	if (!IsAlive() || !LittleWallInContact || !IsValid(LittleWallInContact))
+	if (!IsAlive() || !LittleWallInContact || !LittleWallInContact)
 	{
 		GetWorld()->GetTimerManager().ClearTimer(LittleWallDamageTimerHandle);
 		LittleWallInContact = nullptr;

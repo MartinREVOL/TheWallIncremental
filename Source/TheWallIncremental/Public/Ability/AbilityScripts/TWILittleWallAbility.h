@@ -1,5 +1,5 @@
-﻿// Public/Ability/TWILittleWallAbility.h
-#pragma once
+﻿#pragma once
+
 #include "Ability/TWIAbility.h"
 #include "TWILittleWallAbility.generated.h"
 

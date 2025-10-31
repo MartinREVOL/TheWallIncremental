@@ -1,11 +1,11 @@
 ﻿#pragma once
 
 #include "CoreMinimal.h"
-#include "TheWallIncremental/Public/Ability/TWIAbilityContainer.h"
 #include "GameFramework/PlayerController.h"
-#include "TheWallIncremental/Public/Resources/TWIResourceSubsystem.h"
+#include "Resources/TWIResourceSubsystem.h"
 #include "TWIPlayerController.generated.h"
 
+class UTWIAbilityContainer;
 
 UCLASS()
 class ATWIPlayerController : public APlayerController

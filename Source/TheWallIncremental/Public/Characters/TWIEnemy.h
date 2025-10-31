@@ -4,11 +4,12 @@
 
 #include "CoreMinimal.h"
 #include "TWIWall.h"
-#include "Ability/AbilityScripts/TWILittleWallAbility.h"
 #include "Components/BoxComponent.h"
 #include "Components/TWIStatComponent.h"
 #include "GameFramework/Actor.h"
 #include "TWIEnemy.generated.h"
+
+class ATWILittleWallAbility; 
 
 UCLASS()
 class THEWALLINCREMENTAL_API ATWIEnemy : public AActor
