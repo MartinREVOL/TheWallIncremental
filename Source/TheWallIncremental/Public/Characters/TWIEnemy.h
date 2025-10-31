@@ -8,7 +8,6 @@
 #include "Components/BoxComponent.h"
 #include "Components/TWIStatComponent.h"
 #include "GameFramework/Actor.h"
-#include "GameFramework/FloatingPawnMovement.h"
 #include "TWIEnemy.generated.h"
 
 UCLASS()

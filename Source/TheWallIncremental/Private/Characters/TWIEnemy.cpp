@@ -5,7 +5,6 @@
 
 #include "Characters/TWIWall.h"
 #include "Data/TWILogCategory.h"
-#include "GameFramework/FloatingPawnMovement.h"
 #include "Kismet/GameplayStatics.h"
 #include "Wave/TWIWaveSubsystem.h"
 
