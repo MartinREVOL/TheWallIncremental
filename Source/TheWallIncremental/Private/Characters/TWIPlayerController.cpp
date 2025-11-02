@@ -1,23 +1,25 @@
-﻿// Systems/TWIPlayerController.cpp
-#include "TheWallIncremental/Public/Characters/TWIPlayerController.h"
-#include "TheWallIncremental/Public/Ability/TWIAbilityContainer.h"          // UTWIAbilityContainer
-#include "TheWallIncremental/Public/Resources/TWIResourceSubsystem.h"          // UTWIResourceSubSystem
-#include "Engine/World.h"
-#include "GameFramework/PlayerController.h"
-#include "Kismet/GameplayStatics.h"
+﻿#include "Characters/TWIPlayerController.h"
+
+#include "EnhancedInputComponent.h"
+#include "EnhancedInputSubsystems.h"
+#include "Ability/TWIAbilityContainer.h"
 
 ATWIPlayerController::ATWIPlayerController()
 {
 	bShowMouseCursor = true;
-	DefaultMouseCursor = EMouseCursor::Crosshairs;
-	CurrentAbility = nullptr;
+	DefaultMouseCursor = EMouseCursor::Default;
 }
 
 void ATWIPlayerController::BeginPlay()
 {
 	Super::BeginPlay();
+	
+	// Set up input mapping context
+	if (UEnhancedInputLocalPlayerSubsystem* Subsystem = ULocalPlayer::GetSubsystem<UEnhancedInputLocalPlayerSubsystem>(GetLocalPlayer()))
+		if (InputMappingContext)
+			Subsystem->AddMappingContext(InputMappingContext, 0);
 
-	// Instanciate containers
+	// Instantiate containers
 	AbilityInstances.Empty();
 	for (TSubclassOf<UTWIAbilityContainer> AbilityClass : AbilityClasses)
 	{
@@ -33,85 +35,35 @@ void ATWIPlayerController::BeginPlay()
 void ATWIPlayerController::SetupInputComponent()
 {
 	Super::SetupInputComponent();
-	check(InputComponent);
 
-	// Project Settings > Input : crée ces mappings
-	// Action Mappings:
-	//   - PrimaryClick -> LeftMouseButton
-
-	InputComponent->BindAction("PrimaryClick", IE_Pressed, this, &ATWIPlayerController::OnPrimaryClickPressed);
+	if (UEnhancedInputComponent* InputComp = Cast<UEnhancedInputComponent>(InputComponent))
+		if (UseAbilityAction)
+			InputComp->BindAction(UseAbilityAction, ETriggerEvent::Started, this, &ATWIPlayerController::OnPrimaryClick);
 }
 
-// -------- Abilities --------
-
-void ATWIPlayerController::SelectAbilityByIndex(int32 Index)
+void ATWIPlayerController::OnPrimaryClick()
 {
-	if (AbilityInstances.IsValidIndex(Index))
+	if (!CurrentAbility) return;
+
+	FVector HitLocation;
+	if (GetMouseWorldHit(HitLocation))
 	{
-		CurrentAbility = AbilityInstances[Index];
-		// TODO: feedback UI (event/delegate/son)
+		CurrentAbility->PlaceAndActivate(this, HitLocation);
 	}
+}
+
+bool ATWIPlayerController::GetMouseWorldHit(FVector& OutLocation) const
+{
+	FHitResult Hit;
+	if (GetHitResultUnderCursor(ECC_Visibility, false, Hit))
+	{
+		OutLocation = Hit.ImpactPoint;
+		return true;
+	}
+	return false;
 }
 
 void ATWIPlayerController::SelectAbility(UTWIAbilityContainer* Ability)
 {
-	if (Ability && AbilityInstances.Contains(Ability))
-	{
-		CurrentAbility = Ability;
-	}
-}
-
-// void ATWIPlayerController::UpgradeAbility(uint8 AbilityStatEnumValue)
-// {
-// 	if (!CurrentAbility) return;
-//
-// 	if (UTWIResourceSubSystem* Res = GetResourceSubsystem())
-// 	{
-// 		CurrentAbility->UpgradeStat(AbilityStatEnumValue); // Le container gère les coûts/curves/spend
-// 	}
-// }
-
-void ATWIPlayerController::TryActivateCurrentAbilityAt(const FVector& WorldLocation)
-{
-	if (!CurrentAbility) return;
-
-	if (UTWIResourceSubsystem* Res = GetResourceSubsystem())
-	{
-		if (CurrentAbility->CanActivate(Res))
-		{
-			CurrentAbility->PlaceAndActivate(this, WorldLocation);
-		}
-		else
-		{
-			// TODO: feedback UI cooldown / or insuffisant
-		}
-	}
-}
-
-// -------- Input --------
-
-void ATWIPlayerController::OnPrimaryClickPressed()
-{
-	FHitResult Hit;
-	if (GetMouseGroundHit(Hit))
-	{
-		TryActivateCurrentAbilityAt(Hit.ImpactPoint);
-	}
-}
-
-// -------- Helpers --------
-
-bool ATWIPlayerController::GetMouseGroundHit(FHitResult& OutHit) const
-{
-	// Assure-toi que le sol/lane bloque ECC_Visibility (ou remplace par ton canal personnalisé)
-	return GetHitResultUnderCursor(ECC_Visibility, /*bTraceComplex*/ false, OutHit);
-}
-
-UTWIResourceSubsystem* ATWIPlayerController::GetResourceSubsystem() const
-{
-	if (UWorld* W = GetWorld())
-	{
-		return W->GetSubsystem<UTWIResourceSubsystem>();
-	}
-	return nullptr;
+	CurrentAbility = Ability;
 }
