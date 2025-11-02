@@ -12,21 +12,30 @@ class ATWIPlayerController : public APlayerController
 {
 	GENERATED_BODY()
 
+protected:
+	virtual void BeginPlay() override;
+	virtual void SetupInputComponent() override;
+
+	void OnPrimaryClickPressed();
+	bool GetMouseGroundHit(FHitResult& OutHit) const;
+	UTWIResourceSubsystem* GetResourceSubsystem() const;
+	
 public:
 	ATWIPlayerController();
 
 	// --- Abilities ----
-	/** Liste runtime des abilities (instances de UAbilityContainer) */
-	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Abilities")
-	TArray<UTWIAbilityContainer*> Abilities;
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="Abilities")
+	TArray<TSubclassOf<UTWIAbilityContainer>> AbilityClasses;
 
+	UPROPERTY(BlueprintReadWrite, Category="Abilities")
+	TArray<UTWIAbilityContainer*> AbilityInstances;
+	
 	/** Ability sélectionnée courante */
-	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Abilities")
-	UTWIAbilityContainer* CurrentAbility;
+	UPROPERTY(BlueprintReadOnly, Category="Abilities")
+	UTWIAbilityContainer* CurrentAbility = nullptr;
 
-	/** Classes d’abilities à instancier au BeginPlay (réglable dans l’éditeur) */
-	UPROPERTY(EditDefaultsOnly, Category="Abilities")
-	TArray<TSubclassOf<UTWIAbilityContainer>> AbilityContainerClasses;
+	UPROPERTY(BlueprintReadWrite, Category="UI")
+	UUserWidget* MainWidget;
 
 	/** Sélectionne une ability par index (pour des boutons UI) */
 	UFUNCTION(BlueprintCallable, Category="Abilities")
@@ -39,17 +48,7 @@ public:
 	/** Tente d’activer l’ability courante à l’endroit cliqué */
 	UFUNCTION(BlueprintCallable, Category="Abilities")
 	void TryActivateCurrentAbilityAt(const FVector& WorldLocation);
-
-protected:
-	virtual void BeginPlay() override;
-	virtual void SetupInputComponent() override;
-
-	// Input callbacks
-	void OnPrimaryClickPressed();
-
-	// Helpers
-	bool GetMouseGroundHit(FHitResult& OutHit) const;
-
-	// Accès rapide au système de ressource
-	UTWIResourceSubsystem* GetResourceSubsystem() const;
+	
+	UFUNCTION(BlueprintImplementableEvent, Category="Abilities")
+	void PopulateUIWithAbilities();
 };

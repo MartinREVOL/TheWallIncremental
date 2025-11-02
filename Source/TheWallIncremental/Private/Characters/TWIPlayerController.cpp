@@ -17,24 +17,17 @@ void ATWIPlayerController::BeginPlay()
 {
 	Super::BeginPlay();
 
-	// Instancier les containers configurés dans l’éditeur
-	Abilities.Reset();
-	for (const TSubclassOf<UTWIAbilityContainer>& Cls : AbilityContainerClasses)
+	// Instanciate containers
+	AbilityInstances.Empty();
+	for (TSubclassOf<UTWIAbilityContainer> AbilityClass : AbilityClasses)
 	{
-		if (!*Cls) continue;
-
-		// Outer = ce PlayerController pour garder la référence et permettre le GC sûr
-		UTWIAbilityContainer* NewContainer = NewObject<UTWIAbilityContainer>(this, Cls);
-		if (NewContainer)
-		{
-			Abilities.Add(NewContainer);
-
-			// (Optionnel) si ton container a besoin d’un init de contexte :
-			// NewContainer->Initialize(this);
-		}
+		if (!AbilityClass) continue;
+		
+		if (UTWIAbilityContainer* NewAbility = NewObject<UTWIAbilityContainer>(this, AbilityClass))
+			AbilityInstances.Add(NewAbility);
 	}
 
-	CurrentAbility = Abilities.IsValidIndex(0) ? Abilities[0] : nullptr;
+	PopulateUIWithAbilities();
 }
 
 void ATWIPlayerController::SetupInputComponent()
@@ -53,16 +46,16 @@ void ATWIPlayerController::SetupInputComponent()
 
 void ATWIPlayerController::SelectAbilityByIndex(int32 Index)
 {
-	if (Abilities.IsValidIndex(Index))
+	if (AbilityInstances.IsValidIndex(Index))
 	{
-		CurrentAbility = Abilities[Index];
+		CurrentAbility = AbilityInstances[Index];
 		// TODO: feedback UI (event/delegate/son)
 	}
 }
 
 void ATWIPlayerController::SelectAbility(UTWIAbilityContainer* Ability)
 {
-	if (Ability && Abilities.Contains(Ability))
+	if (Ability && AbilityInstances.Contains(Ability))
 	{
 		CurrentAbility = Ability;
 	}

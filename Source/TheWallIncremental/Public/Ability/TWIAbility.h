@@ -30,9 +30,6 @@ public:
 	float Lifetime = 0.f;
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Ability")
-	float Radius = 0.f;
-
-	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Ability")
 	float DamagePerTick = 0.f;
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Ability")
@@ -91,6 +88,8 @@ protected:
 
 	/** Utility: dégâts instantanés à tous les ennemis dans un rayon. */
 	void DealDamageInRadius(float InRadius, float Damage) const;
+	
+	float Radius = 0.f;
 
 private:
 	// gestion du tick discret
