@@ -52,6 +52,7 @@ void UTWIAbilityContainer::PlaceAndActivate(ATWIPlayerController* InstigatorPC, 
 	FActorSpawnParameters Params;
 	Params.Owner = InstigatorPC;
 	Params.Instigator = InstigatorPC->GetPawn();
+	Params.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
 
 	ATWIAbility* Ability = World->SpawnActor<ATWIAbility>(AbilityClass, WorldLocation, FRotator::ZeroRotator, Params);
 	if (!Ability) return;

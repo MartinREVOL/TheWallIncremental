@@ -26,7 +26,10 @@ void ATWIPlayerController::BeginPlay()
 		if (!AbilityClass) continue;
 		
 		if (UTWIAbilityContainer* NewAbility = NewObject<UTWIAbilityContainer>(this, AbilityClass))
+		{
 			AbilityInstances.Add(NewAbility);
+			if (NewAbility->BuyCost <= 0) NewAbility->bPurchased = true;
+		}
 	}
 
 	PopulateUIWithAbilities();
