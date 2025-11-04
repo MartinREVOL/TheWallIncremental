@@ -1,33 +1,30 @@
 ﻿#include "Ability/TWIAbility.h"
 #include "Characters/TWIEnemy.h"
-#include "Characters/TWIPlayerController.h"
 #include "Kismet/GameplayStatics.h"
+#include "Components/SphereComponent.h"
 
 ATWIAbility::ATWIAbility()
 {
 	PrimaryActorTick.bCanEverTick = true;
 
-	// On crée la Sphere tout le temps, mais on ne l'active que si bUseArea
-	Sphere = CreateDefaultSubobject<USphereComponent>("Sphere");
+	Sphere = CreateDefaultSubobject<USphereComponent>(TEXT("Sphere"));
 	RootComponent = Sphere;
 	Sphere->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 	Sphere->SetCollisionResponseToAllChannels(ECR_Ignore);
 	Sphere->SetGenerateOverlapEvents(false);
 }
 
-void ATWIAbility::InitializeAbility(const FVector& InTarget, float InLifetime, float InRadius, float InDamagePerTick, ATWIPlayerController* InSource)
+void ATWIAbility::InitializeAbility(const FVector& InTarget, float InLifetime, float InRadius, float InDamagePerTick)
 {
 	Target = InTarget;
 	Lifetime = InLifetime;
 	Radius = InRadius;
 	DamagePerTick = InDamagePerTick;
-	SourceController = InSource;
 	SetActorLocation(Target);
 }
 
 void ATWIAbility::ActivateAbility()
 {
-	// Setup zone si demandée (après Initialize pour connaître Radius)
 	if (bUseArea && Sphere)
 	{
 		const float UseRadius = FMath::Max(10.f, Radius * FMath::Max(0.01f, RadiusMultiplier));
@@ -35,13 +32,11 @@ void ATWIAbility::ActivateAbility()
 		Sphere->SetSphereRadius(UseRadius);
 		Sphere->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
 		Sphere->SetCollisionResponseToAllChannels(ECR_Ignore);
-		// Si tes ennemis sont des ACharacter, ECC_Pawn conviendra :
-		Sphere->SetCollisionResponseToChannel(ECC_Pawn, ECR_Overlap);
+		Sphere->SetCollisionResponseToChannel(ECC_WorldDynamic, ECR_Overlap);
 		Sphere->SetGenerateOverlapEvents(true);
 		Sphere->OnComponentBeginOverlap.AddDynamic(this, &ATWIAbility::HandleBeginOverlap);
 		Sphere->OnComponentEndOverlap.AddDynamic(this, &ATWIAbility::HandleEndOverlap);
 	}
-
 	OnActivate();
 }
 
@@ -60,7 +55,6 @@ void ATWIAbility::Tick(float DeltaSeconds)
 {
 	Super::Tick(DeltaSeconds);
 
-	// Lifetime
 	if (Lifetime > 0.f)
 	{
 		Lifetime -= DeltaSeconds;
@@ -71,68 +65,49 @@ void ATWIAbility::Tick(float DeltaSeconds)
 		}
 	}
 
-	// Tick logique discret
 	if (LogicTickInterval > 0.f)
 	{
 		LogicTickAccumulator += DeltaSeconds;
 		while (LogicTickAccumulator >= LogicTickInterval)
 		{
 			LogicTickAccumulator -= LogicTickInterval;
-			OnLogicTick();
+			OnLogicAbilityTick();
 		}
 	}
 
-	OnTickAbility(DeltaSeconds);
+	OnVFXTickAbility(DeltaSeconds);
 }
 
-void ATWIAbility::HandleBeginOverlap(UPrimitiveComponent*, AActor* Other, UPrimitiveComponent*, int32, bool, const FHitResult&)
+void ATWIAbility::HandleBeginOverlap(UPrimitiveComponent*, AActor* OtherActor,
+	UPrimitiveComponent*, int32, bool, const FHitResult&)
 {
-	if (!bUseArea) return;
-	if (ATWIEnemy* Enemy = Cast<ATWIEnemy>(Other))
-	{
-		OverlappingEnemies.Add(Enemy);
-		OnEnemyEnter(Enemy);
-	}
+	if (!OtherActor || OtherActor == this) return;
+	OverlappedActors.Add(OtherActor);
 }
 
-void ATWIAbility::HandleEndOverlap(UPrimitiveComponent*, AActor* Other, UPrimitiveComponent*, int32)
+void ATWIAbility::HandleEndOverlap(UPrimitiveComponent*, AActor* OtherActor, UPrimitiveComponent*, int32)
 {
-	if (!bUseArea) return;
-	if (ATWIEnemy* Enemy = Cast<ATWIEnemy>(Other))
+	if (!OtherActor) return;
+	OverlappedActors.Remove(OtherActor);
+}
+
+void ATWIAbility::ForEachEnemyInArea(TFunctionRef<void(ATWIEnemy&)> Fn)
+{
+	for (const TWeakObjectPtr<AActor>& Weak : OverlappedActors)
 	{
-		if (OverlappingEnemies.Remove(Enemy) > 0)
+		if (!Weak.IsValid()) continue;
+		if (ATWIEnemy* Enemy = Cast<ATWIEnemy>(Weak.Get()))
 		{
-			OnEnemyExit(Enemy);
+			Fn(*Enemy);
 		}
 	}
 }
 
-void ATWIAbility::ForEachEnemyInRadius(TFunctionRef<void(ATWIEnemy*)> Fn, float InRadius) const
+void ATWIAbility::DealDamage(AActor* TargetActor, float Amount)
 {
-	UWorld* World = GetWorld();
-	if (!World) return;
-
-	TArray<AActor*> Found;
-	UGameplayStatics::GetAllActorsOfClass(World, ATWIEnemy::StaticClass(), Found);
-
-	const float R = FMath::Max(10.f, InRadius);
-	const float RSq = R * R;
-	for (AActor* A : Found)
+	if (!TargetActor || Amount <= 0.f) return;
+	if (ATWIEnemy* en = Cast<ATWIEnemy>(TargetActor))
 	{
-		if (ATWIEnemy* E = Cast<ATWIEnemy>(A))
-		{
-			if (FVector::DistSquared(E->GetActorLocation(), Target) <= RSq)
-			{
-				Fn(E);
-			}
-		}
+		en->ReceiveDamage(Amount);
 	}
-}
-
-void ATWIAbility::DealDamageInRadius(float InRadius, float Damage) const
-{
-	ForEachEnemyInRadius([&](ATWIEnemy* E)
-	{
-		E->ReceiveDamage(Damage);
-	}, InRadius);
 }

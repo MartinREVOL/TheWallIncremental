@@ -1,20 +1,8 @@
-﻿#pragma once
-
-#include "CoreMinimal.h"
+﻿// ... includes existants
 #include "Components/SphereComponent.h"
-#include "TWIAbility.generated.h"
+#include "Ability/TWIAbility.generated.h"
 
-class ATWIEnemy;
-class ATWIPlayerController;
-
-/**
- * Base d'ability avec support intégré des zones:
- * - Sphere de collision optionnelle (bUseArea)
- * - Liste d'ennemis overlappés
- * - Ticks continus + ticks logiques discrets
- * - Lifetime auto & DestroyAbility()
- */
-UCLASS(Abstract)
+UCLASS()
 class ATWIAbility : public AActor
 {
 	GENERATED_BODY()
@@ -22,84 +10,64 @@ class ATWIAbility : public AActor
 public:
 	ATWIAbility();
 
-	// ---- Données runtime injectées par le Container ----
-	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Ability")
-	FVector Target = FVector::ZeroVector;
-
-	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Ability")
-	float Lifetime = 0.f;
-
-	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Ability")
-	float DamagePerTick = 0.f;
-
-	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Ability")
-	TObjectPtr<ATWIPlayerController> SourceController = nullptr;
-
-	/** Tick logique discret (0 = désactivé) */
-	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="Ability")
-	float LogicTickInterval = 0.f;
-
-	// ---- Zone (activée par défaut) ----
-	/** Active la zone/overlaps pour cette ability. */
-	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="Area")
-	bool bUseArea = true;
-
-	/** Multiplicateur appliqué au Radius fourni par le container. */
-	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="Area", meta=(EditCondition="bUseArea"))
-	float RadiusMultiplier = 1.f;
+	// Déjà existant
+	void InitializeAbility(const FVector& InTarget, float InLifetime, float InRadius, float InDamagePerTick);
+	void ActivateAbility();
+	void DestroyAbility();
 
 protected:
-	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Area", meta=(EditCondition="bUseArea"))
-	TObjectPtr<USphereComponent> Sphere;
-
-	/** Ennemis actuellement dans la zone (si bUseArea) */
-	UPROPERTY(VisibleAnywhere, Category="Area", meta=(EditCondition="bUseArea"))
-	TSet<TWeakObjectPtr<ATWIEnemy>> OverlappingEnemies;
-
-public:
-	// ----- API appelée par le Container -----
-	UFUNCTION(BlueprintCallable, Category="Ability")
-	virtual void InitializeAbility(const FVector& InTarget, float InLifetime, float InRadius, float InDamagePerTick, ATWIPlayerController* InSource);
-
-	UFUNCTION(BlueprintCallable, Category="Ability")
-	virtual void ActivateAbility();
-
-	UFUNCTION(BlueprintCallable, Category="Ability")
-	virtual void DestroyAbility();
-
-protected:
-	// ----- Cycle de vie -----
 	virtual void BeginPlay() override;
 	virtual void Tick(float DeltaSeconds) override;
 
-	// ----- Hooks pour classes dérivées -----
+	// Hooks pour les classes filles
 	virtual void OnActivate() {}
-	virtual void OnTickAbility(float DeltaSeconds) {}
-	virtual void OnLogicTick() {}
 	virtual void OnEnd() {}
+	virtual void OnLogicAbilityTick() {}                // discret, basé sur LogicTickInterval
+	virtual void OnVFXTickAbility(float Delta) {}   // chaque frame
 
-	// ----- Hooks zone -----
-	virtual void OnEnemyEnter(ATWIEnemy* Enemy) {}
-	virtual void OnEnemyExit(ATWIEnemy* Enemy) {}
+protected:
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly)
+	USphereComponent* Sphere = nullptr;
 
-	// ----- Aide -----
-	/** Utility: applique une fonction à tous les ennemis dans le rayon (au moment de l'appel). */
-	void ForEachEnemyInRadius(TFunctionRef<void(ATWIEnemy*)> Fn, float InRadius) const;
+	// Paramètres déjà présents dans ta base
+	UPROPERTY(EditDefaultsOnly, Category="Ability|Area")
+	bool bUseArea = true;
 
-	/** Utility: dégâts instantanés à tous les ennemis dans un rayon. */
-	void DealDamageInRadius(float InRadius, float Damage) const;
-	
-	float Radius = 0.f;
+	UPROPERTY(EditDefaultsOnly, Category="Ability|Area")
+	float RadiusMultiplier = 1.f;
 
-private:
-	// gestion du tick discret
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Ability|Tick")
+	float LogicTickInterval = 0.2f;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Ability|Runtime")
 	float LogicTickAccumulator = 0.f;
 
-	// overlaps
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Ability|Runtime")
+	FVector Target = FVector::ZeroVector;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Ability|Runtime")
+	float Lifetime = 0.f;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Ability|Runtime")
+	float Radius = 0.f;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Ability|Runtime")
+	float DamagePerTick = 0.f;
+
+	// === Ajouts pour overlaps ===
 	UFUNCTION()
-	void HandleBeginOverlap(UPrimitiveComponent* Overlapped, AActor* Other, UPrimitiveComponent* OtherComp,
-	                        int32 BodyIndex, bool bFromSweep, const FHitResult& Sweep);
+	void HandleBeginOverlap(UPrimitiveComponent* OverlappedComp, AActor* OtherActor,
+	                        UPrimitiveComponent* OtherComp, int32 OtherBodyIndex,
+	                        bool bFromSweep, const FHitResult& SweepResult);
 
 	UFUNCTION()
-	void HandleEndOverlap(UPrimitiveComponent* Overlapped, AActor* Other, UPrimitiveComponent* OtherComp, int32 BodyIndex);
+	void HandleEndOverlap(UPrimitiveComponent* OverlappedComp, AActor* OtherActor,
+	                      UPrimitiveComponent* OtherComp, int32 OtherBodyIndex);
+
+	// Acteurs actuellement dans la zone
+	TSet<TWeakObjectPtr<AActor>> OverlappedActors;
+
+	// Helpers (utiles dans les classes filles)
+	void ForEachEnemyInArea(TFunctionRef<void(class ATWIEnemy&)> Fn);
+	void DealDamage(AActor* TargetActor, float Amount);
 };
