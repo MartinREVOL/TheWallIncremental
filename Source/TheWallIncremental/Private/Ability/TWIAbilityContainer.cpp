@@ -74,7 +74,7 @@
 bool UTWIAbilityContainer::CanActivate(UTWIResourceSubsystem* ResourceSys) const
 {
 	if (!AbilityClass) return false;
-	if (GetCooldownRemaining() > 0.f) return false;
+	// if (GetCooldownRemaining() > 0.f) return false;
 	if (!bPurchased) return false;
 	return true;
 }
@@ -110,34 +110,34 @@ void UTWIAbilityContainer::PlaceAndActivate(ATWIPlayerController* InstigatorPC, 
 	ATWIAbility* Ability = World->SpawnActor<ATWIAbility>(AbilityClass, WorldLocation, FRotator::ZeroRotator, Params);
 	if (!Ability) return;
 
-	// Lire les stats actuelles
-	const float LifeTimeVar      = GetStatValue(EAbilityStat::LifeTime);
-	const float RadiusVar        = GetStatValue(EAbilityStat::Radius);
-	const float DamagePerTickVar = GetStatValue(EAbilityStat::DamagePerTick);
-	const float CooldownVar      = GetStatValue(EAbilityStat::Cooldown);
-
-	Ability->InitializeAbility(WorldLocation, LifeTimeVar, RadiusVar, DamagePerTickVar, InstigatorPC);
-	Ability->ActivateAbility();
-
-	NextReadyTime = World->GetTimeSeconds() + CooldownVar;
+	// // Lire les stats actuelles
+	// const float LifeTimeVar      = GetStatValue(EAbilityStat::LifeTime);
+	// const float RadiusVar        = GetStatValue(EAbilityStat::Radius);
+	// const float DamagePerTickVar = GetStatValue(EAbilityStat::DamagePerTick);
+	// const float CooldownVar      = GetStatValue(EAbilityStat::Cooldown);
+	//
+	// Ability->InitializeAbility(WorldLocation, LifeTimeVar, RadiusVar, DamagePerTickVar, InstigatorPC);
+	// Ability->ActivateAbility();
+	//
+	// NextReadyTime = World->GetTimeSeconds() + CooldownVar;
 }
 
 bool UTWIAbilityContainer::UpgradeStat(uint8 AbilityStatEnumValue)
 {
-	const EAbilityStat Stat = static_cast<EAbilityStat>(AbilityStatEnumValue);
-	EnsureLevelInit(Stat);
-
-	const int32 Cost = GetUpgradeCost(Stat);
-	UWorld* World = GetWorld();
-	if (!World) return false;
-
-	if (UTWIResourceSubsystem* Res = World->GetSubsystem<UTWIResourceSubsystem>())
-	{
-		if (Res->GetGold() < Cost) return false;
-
-		Res->SpendGold(Cost);
-		Levels[Stat] += 1;
-		return true;
-	}
+	// const EAbilityStat Stat = static_cast<EAbilityStat>(AbilityStatEnumValue);
+	// EnsureLevelInit(Stat);
+	//
+	// const int32 Cost = GetUpgradeCost(Stat);
+	// UWorld* World = GetWorld();
+	// if (!World) return false;
+	//
+	// if (UTWIResourceSubsystem* Res = World->GetSubsystem<UTWIResourceSubsystem>())
+	// {
+	// 	if (Res->GetGold() < Cost) return false;
+	//
+	// 	Res->SpendGold(Cost);
+	// 	Levels[Stat] += 1;
+	// 	return true;
+	// }
 	return false;
 }

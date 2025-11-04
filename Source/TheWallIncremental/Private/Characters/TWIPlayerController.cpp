@@ -42,23 +42,9 @@ void ATWIPlayerController::SetupInputComponent()
 	InputComponent->BindAction("PrimaryClick", IE_Pressed, this, &ATWIPlayerController::OnPrimaryClickPressed);
 }
 
-// -------- Abilities --------
-
-void ATWIPlayerController::SelectAbilityByIndex(int32 Index)
-{
-	if (AbilityInstances.IsValidIndex(Index))
-	{
-		CurrentAbility = AbilityInstances[Index];
-		// TODO: feedback UI (event/delegate/son)
-	}
-}
-
 void ATWIPlayerController::SelectAbility(UTWIAbilityContainer* Ability)
 {
-	if (Ability && AbilityInstances.Contains(Ability))
-	{
-		CurrentAbility = Ability;
-	}
+	CurrentAbility = Ability;
 }
 
 // void ATWIPlayerController::UpgradeAbility(uint8 AbilityStatEnumValue)
