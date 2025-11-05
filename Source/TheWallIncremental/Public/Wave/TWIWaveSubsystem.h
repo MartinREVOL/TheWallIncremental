@@ -53,4 +53,13 @@ public:
 	
 	UFUNCTION(BlueprintCallable, Category = "Wave")
 	float GetTimeBetweenEnemyDamage() const;
+
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "Wave")
+	int GetWaveIndex() { return WaveIndex; }
+
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "Wave")
+	float  GetTimeUntilNextWave() { return GetWorld()->GetTimerManager().GetTimerRemaining(NextWaveHandle); }
+
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "Wave")
+	float GetWaveDuration() { return WaveConfig->TimeBetweenWaves; }
 };
