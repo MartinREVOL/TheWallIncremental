@@ -3,6 +3,7 @@
 
 #include "TheWallIncremental/Public/Characters/TWIEnemy.h"
 
+#include "Ability/AbilityScripts/TWILittleWallAbility.h"
 #include "Characters/TWIWall.h"
 #include "Data/TWILogCategory.h"
 #include "Kismet/GameplayStatics.h"
@@ -63,22 +64,33 @@ void ATWIEnemy::BeginPlay()
 	FVector WallForward = TargetWall->GetActorForwardVector();
 	FVector EnemyForward = -WallForward;
 	SetActorRotation(EnemyForward.Rotation());
+
+	// FBox Bounds = GetRootComponent()->Bounds.GetBox();
+	// HalfHeight = Bounds.GetExtent().Z / 2.f;
+	// HalfHeight += 1.f;
 }
 
 // Called every frame
 void ATWIEnemy::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
-	MoveToWall();
+
+	MoveToWall(DeltaTime);
 }
 
-void ATWIEnemy::MoveToWall()
-{
-	if (!IsValid(TargetWall)) return;
 
-	float Speed = StatComponent->GetStat(EStat::Speed);
-	FVector NewLocation = GetActorLocation() + GetActorForwardVector() * Speed * GetWorld()->GetDeltaSeconds();
-	SetActorLocation(NewLocation, true);
+
+void ATWIEnemy::MoveToWall(float DeltaTime)
+{
+	const float Speed = StatComponent->GetStat(EStat::Speed);
+	const FVector DesiredVel = GetActorForwardVector() * Speed;
+
+	if (!ExternalVelocity.IsNearlyZero())
+		AddActorWorldOffset(ExternalVelocity * DeltaTime, false);
+
+	AddActorWorldOffset(DesiredVel * DeltaTime, true);
+
+	ExternalVelocity = FMath::VInterpTo(ExternalVelocity, FVector::ZeroVector, DeltaTime, ExternalDamping);
 }
 
 void ATWIEnemy::ReceiveDamage(float Amount)
@@ -159,23 +171,34 @@ void ATWIEnemy::OnHitWall(UPrimitiveComponent* HitComp, AActor* OtherActor, UPri
 				);
 		}
 	}
-	// else if (OtherActor && OtherActor->IsA(ATWILittleWallAbility::StaticClass()))
-	// {
-	// 	ATWILittleWallAbility* LittleWall = Cast<ATWILittleWallAbility>(OtherActor);
-	// 	if (!LittleWall) return;
-	//
-	// 	LittleWallInContact = LittleWall;
-	//
-	// 	if (!GetWorld()->GetTimerManager().IsTimerActive(LittleWallDamageTimerHandle))
-	// 	{
-	// 		GetWorld()->GetTimerManager().SetTimer(
-	// 			LittleWallDamageTimerHandle,
-	// 			this,
-	// 			&ATWIEnemy::DealLittleWallDamage,
-	// 			GetWorld()->GetSubsystem<UTWIWaveSubsystem>()->GetTimeBetweenEnemyDamage(),
-	// 			false
-	// 			);
-	// 	}
-	// }
+	else if (OtherActor && OtherActor->IsA(ATWILittleWallAbility::StaticClass()))
+	{
+		ATWILittleWallAbility* LittleWall = Cast<ATWILittleWallAbility>(OtherActor);
+		if (!LittleWall) return;
+	
+		LittleWallInContact = LittleWall;
+	
+		if (!GetWorld()->GetTimerManager().IsTimerActive(LittleWallDamageTimerHandle))
+		{
+			GetWorld()->GetTimerManager().SetTimer(
+				LittleWallDamageTimerHandle,
+				this,
+				&ATWIEnemy::DealLittleWallDamage,
+				GetWorld()->GetSubsystem<UTWIWaveSubsystem>()->GetTimeBetweenEnemyDamage(),
+				false
+				);
+		}
+	}
 }
+
+void ATWIEnemy::AddExternalImpulse(const FVector& Impulse)
+{
+	ExternalVelocity += Impulse;
+}
+
+void ATWIEnemy::AddExternalForce(const FVector& Force, float DeltaTime)
+{
+	ExternalVelocity += Force * DeltaTime;
+}
+
 

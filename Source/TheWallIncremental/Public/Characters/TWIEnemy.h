@@ -39,10 +39,15 @@ protected:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Enemy")
 	float DamageOnHit = 10.f;
 
+	UPROPERTY(EditAnywhere, Category="Movement")
+	float ExternalDamping = 4.f;
+	
+	FVector ExternalVelocity = FVector::ZeroVector;
+
 	// ====== Functions ======
 	UFUNCTION()
 	void OnHitWall(UPrimitiveComponent* HitComp, AActor* OtherActor, UPrimitiveComponent* OtherComp, FVector NormalImpulse, const FHitResult& Hit);
-
+	
 public:
 	ATWIEnemy();
 	virtual void Tick(float DeltaTime) override;
@@ -51,9 +56,12 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Enemy")
 	UTWIStatComponent* StatComponent;
 
+	// ====== Variables ======
+	//inline static float HalfHeight;
+
 	// ====== Functions ======
 	UFUNCTION(BlueprintCallable, Category = "Enemy")
-	void MoveToWall();
+	void MoveToWall(float DeltaTime);
 
 	UFUNCTION(BlueprintCallable, Category = "Enemy")
 	void ReceiveDamage(float Amount);
@@ -72,4 +80,7 @@ public:
 
 	UFUNCTION(BlueprintCallable, Category = "Enemy")
 	void DestroyEnemy();
+
+	void AddExternalImpulse(const FVector& Impulse);
+	void AddExternalForce(const FVector& Force, float DeltaTime);
 };

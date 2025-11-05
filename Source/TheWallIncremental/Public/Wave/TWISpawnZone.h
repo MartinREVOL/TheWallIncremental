@@ -31,6 +31,7 @@ public:
 	ATWISpawnZone();
 	virtual void Tick(float DeltaTime) override;
 
+	// ====== Functions ======
 	UFUNCTION(BlueprintCallable, Category = "Spawn")
 	FVector GetRandomSpawnPoint() const;
 };

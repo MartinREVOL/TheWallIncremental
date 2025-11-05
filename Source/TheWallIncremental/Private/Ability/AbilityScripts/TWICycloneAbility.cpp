@@ -6,6 +6,7 @@ void ATWICycloneAbility::OnActivate()
 	RadiusMultiplier = RadiusScale;
 }
 
+
 void ATWICycloneAbility::OnLogicAbilityTick()
 {
 	const FVector Center = GetActorLocation();
@@ -13,16 +14,15 @@ void ATWICycloneAbility::OnLogicAbilityTick()
 	ForEachEnemyInArea([&](ATWIEnemy& E)
 	{
 		DealDamage(&E, DamagePerTick);
-
-		// Attraction vers le centre (déplacement discret par pas = PullStrength * tick logique)
-		const FVector ToCenter = Center - E.GetActorLocation();
+		
+		const FVector ToCenter3D = Center - E.GetActorLocation();
+		FVector ToCenter = ToCenter3D; 
+		ToCenter.Z = 1.0f;
 		const float Dist = ToCenter.Size();
 		if (Dist <= KINDA_SMALL_NUMBER) return;
 
 		const FVector Dir = ToCenter / Dist;
-		const float Step = PullStrength * LogicTickInterval;
 
-		FHitResult Hit;
-		E.SetActorLocation(E.GetActorLocation() + Dir * Step, true, &Hit, ETeleportType::None);
+		E.AddExternalForce(Dir * PullStrength, LogicTickInterval);
 	});
 }
