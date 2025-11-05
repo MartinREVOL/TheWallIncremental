@@ -1,6 +1,7 @@
-﻿// ... includes existants
+﻿#pragma once
+
 #include "Components/SphereComponent.h"
-#include "Ability/TWIAbility.generated.h"
+#include "TWIAbility.generated.h"
 
 UCLASS()
 class ATWIAbility : public AActor

@@ -1,29 +1,29 @@
 ﻿#pragma once
 
+#include "CoreMinimal.h"
 #include "Ability/TWIAbility.h"
+#include "Components/StaticMeshComponent.h"
 #include "TWILittleWallAbility.generated.h"
+
 
 UCLASS()
 class ATWILittleWallAbility : public ATWIAbility
 {
 	GENERATED_BODY()
+
 public:
 	ATWILittleWallAbility();
 
+	
+	UPROPERTY(EditDefaultsOnly, Category="Wall")
+	UStaticMesh* DefaultWallMesh = nullptr;
+
 protected:
-	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Wall")
-	UStaticMeshComponent* Mesh;
-
-	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="Wall")
-	float MaxHP = 300.f;
-
-	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Wall")
-	float CurrentHP = 300.f;
-
 	virtual void OnActivate() override;
-	virtual void OnEnd() override;
 
-public:
-	UFUNCTION(BlueprintCallable, Category="Wall")
-	void ReceiveDamage(float Amount);
+private:
+	UPROPERTY(VisibleAnywhere, Category="Wall")
+	UStaticMeshComponent* WallMesh = nullptr;
+
+	void SetupWallCollision();
 };

@@ -21,6 +21,7 @@ void ATWIAbility::InitializeAbility(const FVector& InTarget, float InLifetime, f
 	Radius = InRadius;
 	DamagePerTick = InDamagePerTick;
 	SetActorLocation(Target);
+	DrawDebugSphere(GetWorld(), InTarget, Radius, 16, FColor::Green, false, Lifetime);
 }
 
 void ATWIAbility::ActivateAbility()
@@ -64,17 +65,8 @@ void ATWIAbility::Tick(float DeltaSeconds)
 			return;
 		}
 	}
-
-	if (LogicTickInterval > 0.f)
-	{
-		LogicTickAccumulator += DeltaSeconds;
-		while (LogicTickAccumulator >= LogicTickInterval)
-		{
-			LogicTickAccumulator -= LogicTickInterval;
-			OnLogicAbilityTick();
-		}
-	}
-
+	
+	OnLogicAbilityTick();
 	OnVFXTickAbility(DeltaSeconds);
 }
 

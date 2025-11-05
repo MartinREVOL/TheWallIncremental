@@ -1,22 +1,23 @@
 ﻿#pragma once
+
+#include "CoreMinimal.h"
 #include "Ability/TWIAbility.h"
 #include "TWICycloneAbility.generated.h"
 
+// Aspire vers le centre + DoT. Taille de zone plus grande par défaut.
 UCLASS()
 class ATWICycloneAbility : public ATWIAbility
 {
 	GENERATED_BODY()
+
 public:
-	ATWICycloneAbility();
+	UPROPERTY(EditDefaultsOnly, Category="Cyclone")
+	float PullStrength = 1200.f; // uu/s
+
+	UPROPERTY(EditDefaultsOnly, Category="Cyclone")
+	float RadiusScale = 1.5f;
 
 protected:
-	UPROPERTY(EditDefaultsOnly, Category="Cyclone")
-	float PullSpeed = 600.f;
-
-	/** plus grand que la normale */
-	ATWICycloneAbility(const FObjectInitializer&);
-
 	virtual void OnActivate() override;
-	virtual void OnTickAbility(float DeltaSeconds) override;
-	virtual void OnLogicTick() override;
+	virtual void OnLogicAbilityTick() override;
 };

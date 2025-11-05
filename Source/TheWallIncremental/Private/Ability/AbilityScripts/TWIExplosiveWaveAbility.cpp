@@ -1,19 +1,22 @@
-﻿#include "TheWallIncremental/Public/Ability/AbilityScripts/TWIExplosiveWaveAbility.h"
+﻿#include "Ability/AbilityScripts/TWIExplosiveWaveAbility.h"
 #include "Characters/TWIEnemy.h"
-#include "Kismet/GameplayStatics.h"
-
-ATWIExplosiveWaveAbility::ATWIExplosiveWaveAbility()
-{
-	bUseArea = true;
-}
+#include "Components/SphereComponent.h"
 
 void ATWIExplosiveWaveAbility::OnActivate()
 {
-	const float R = FMath::Max(10.f, Radius * LocalRadiusMultiplier);
-	ForEachEnemyInRadius([&](ATWIEnemy* E)
-	{
-		E->ReceiveDamage(1e9f); // kill immédiat
-	}, R);
+	RadiusMultiplier = RadiusScaleOnActivate;
 
+	// Touche tout ce qui est déjà dans la zone à l'instant T
+	if (Sphere)
+	{
+		TArray<AActor*> Hits;
+		Sphere->GetOverlappingActors(Hits, ATWIEnemy::StaticClass());
+		for (AActor* A : Hits)
+		{
+			DealDamage(A, 1e9f); // "kill" instantané
+		}
+	}
+
+	// Effet instantané -> on se détruit
 	DestroyAbility();
 }

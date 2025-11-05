@@ -63,7 +63,7 @@ void UTWIAbilityContainer::PlaceAndActivate(ATWIPlayerController* InstigatorPC, 
 	const float CooldownVal = GetStatValue(EAbilityStat::Cooldown);
 
 	// todo --> tester que ces trucs marche bien
-	Ability->InitializeAbility(WorldLocation, LifeTimeVal, RadiusVal, DamageVal, InstigatorPC);
+	Ability->InitializeAbility(WorldLocation, LifeTimeVal, RadiusVal, DamageVal/*, InstigatorPC*/);
 	Ability->ActivateAbility();
 
 	NextReadyTime = World->GetTimeSeconds() + CooldownVal;

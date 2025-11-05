@@ -1,54 +1,70 @@
-﻿#include "TheWallIncremental/Public/Ability/AbilityScripts/TWIFreezingZoneAbility.h"
+﻿#include "Ability/AbilityScripts/TWIFreezingZoneAbility.h"
 #include "Characters/TWIEnemy.h"
-#include "Components/TWIStatComponent.h" // ajuste
-#include "TheWallIncremental/Public/Data/Types.h"
+#include "Engine/World.h"
 
-ATWIFreezingZoneAbility::ATWIFreezingZoneAbility()
+void ATWIFreezingZoneAbility::OnLogicAbilityTick()
 {
-	bUseArea = true;
-	LogicTickInterval = 0.5f; // applique DamagePerTick périodiquement
-}
+	const float Now = GetWorld() ? GetWorld()->GetTimeSeconds() : 0.f;
 
-void ATWIFreezingZoneAbility::OnActivate()
-{
-	Super::OnActivate(); // active la zone standard (rayon = Radius * RadiusMultiplier)
-}
-
-void ATWIFreezingZoneAbility::OnLogicTick()
-{
-	for (TWeakObjectPtr<ATWIEnemy> E : OverlappingEnemies)
+	// DoT + refresh slow pour les ennemis présents
+	ForEachEnemyInArea([&](ATWIEnemy& E)
 	{
-		if (ATWIEnemy* Enemy = E.Get())
+		DealDamage(&E, DamagePerTick);
+		ApplyOrRefreshSlow(&E, Now);
+	});
+
+	// Nettoyage des slows expirés (ennemis sortis de zone)
+	CleanupExpiredSlows(Now);
+}
+
+void ATWIFreezingZoneAbility::OnEnd()
+{
+	ClearAllSlows();
+}
+
+void ATWIFreezingZoneAbility::ApplyOrRefreshSlow(AActor* EnemyActor, float Now)
+{
+	if (!EnemyActor) return;
+
+	// Si on pose le slow pour la 1ère fois, on applique la dilation
+	if (!SlowExpiryByEnemy.Contains(EnemyActor))
+	{
+		EnemyActor->CustomTimeDilation = FMath::Clamp(SlowDilation, 0.05f, 1.0f);
+	}
+
+	SlowExpiryByEnemy.FindOrAdd(EnemyActor) = Now + SlowRefreshDuration;
+}
+
+void ATWIFreezingZoneAbility::CleanupExpiredSlows(float Now)
+{
+	TArray<TWeakObjectPtr<AActor>> ToRestore;
+
+	for (auto& Pair : SlowExpiryByEnemy)
+	{
+		if (!Pair.Key.IsValid() || Pair.Value <= Now)
 		{
-			Enemy->ReceiveDamage(DamagePerTick);
+			ToRestore.Add(Pair.Key);
 		}
+	}
+
+	for (const TWeakObjectPtr<AActor>& WeakA : ToRestore)
+	{
+		if (AActor* A = WeakA.Get())
+		{
+			A->CustomTimeDilation = 1.0f;
+		}
+		SlowExpiryByEnemy.Remove(WeakA);
 	}
 }
 
-void ATWIFreezingZoneAbility::OnEnemyEnter(ATWIEnemy* Enemy)
+void ATWIFreezingZoneAbility::ClearAllSlows()
 {
-	if (!Enemy) return;
-	if (UTWIStatComponent* SC = Enemy->FindComponentByClass<UTWIStatComponent>())
+	for (auto& Pair : SlowExpiryByEnemy)
 	{
-		if (SC->HasStat(EStat::Speed))
+		if (Pair.Key.IsValid())
 		{
-			const float cur = SC->GetStat(EStat::Speed);
-			const float delta = -cur * SlowPercent;
-			SC->InitializeStat(EStat::Speed, delta);
-			AppliedSlow.Add(Enemy, delta);
+			Pair.Key->CustomTimeDilation = 1.0f;
 		}
 	}
-}
-
-void ATWIFreezingZoneAbility::OnEnemyExit(ATWIEnemy* Enemy)
-{
-	if (!Enemy) return;
-	if (float* Delta = AppliedSlow.Find(Enemy))
-	{
-		if (UTWIStatComponent* SC = Enemy->FindComponentByClass<UTWIStatComponent>())
-		{
-			SC->InitializeStat(EStat::Speed, -(*Delta));
-		}
-		AppliedSlow.Remove(Enemy);
-	}
+	SlowExpiryByEnemy.Empty();
 }
