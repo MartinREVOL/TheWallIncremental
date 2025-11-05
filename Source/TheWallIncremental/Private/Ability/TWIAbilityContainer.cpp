@@ -1,21 +1,6 @@
 ﻿#include "Ability/TWIAbilityContainer.h"
 #include "Characters/TWIPlayerController.h"
 
-float UTWIAbilityContainer::GetStatValue(EAbilityStat Stat) const
-{
-	const FAbilityStat* StatData = GetFAbilityStat(Stat);
-	if (!StatData || !StatData->CurveStat) return 0.f;
-
-	int32 Level = 1;
-	if (const int32* Found = Levels.Find(Stat))
-		Level = *Found;
-
-	if (const UCurveFloat* Curve = Cast<UCurveFloat>(StatData->CurveStat))
-		return Curve->GetFloatValue(Level);
-
-	return 0.f;
-}
-
 const FAbilityStat* UTWIAbilityContainer::GetFAbilityStat(EAbilityStat Stat) const
 {
 	switch (Stat)
@@ -26,6 +11,62 @@ const FAbilityStat* UTWIAbilityContainer::GetFAbilityStat(EAbilityStat Stat) con
 		case EAbilityStat::DamagePerTick: return &DamagePerTick;
 		default: return nullptr;
 	}
+}
+
+int32 UTWIAbilityContainer::GetCurrentLevel(EAbilityStat Stat) const
+{
+	if (const int32* Found = Levels.Find(Stat))
+		return *Found;
+	return 0;
+}
+
+int32 UTWIAbilityContainer::GetNextLevel(EAbilityStat Stat) const
+{
+	return GetCurrentLevel(Stat) + 1;
+}
+
+float UTWIAbilityContainer::GetStatValue(EAbilityStat Stat) const
+{
+	const FAbilityStat* StatData = GetFAbilityStat(Stat);
+	if (!StatData || !StatData->CurveStat) return 0.f;
+
+	if (const UCurveFloat* Curve = Cast<UCurveFloat>(StatData->CurveStat))
+		return Curve->GetFloatValue(GetCurrentLevel(Stat));
+
+	return 0.f;
+}
+
+float UTWIAbilityContainer::GetNextStatValue(EAbilityStat Stat) const
+{
+	const FAbilityStat* StatData = GetFAbilityStat(Stat);
+	if (!StatData || !StatData->CurveStat) return 0.f;
+	
+	if (UCurveFloat* Curve = Cast<UCurveFloat>(StatData->CurveStat))
+		return Curve->GetFloatValue(GetNextLevel(Stat));
+	
+	return 0.f;
+}
+
+bool UTWIAbilityContainer::CanUpgradeStat(EAbilityStat AbilityStat, int32& OutNextCost) const
+{
+	OutNextCost = -1;
+
+	const FAbilityStat* StatData = GetFAbilityStat(AbilityStat);
+	if (!StatData || !StatData->CurveCost) return false;
+
+	const UCurveFloat* CostCurve = Cast<UCurveFloat>(StatData->CurveCost);
+	if (!CostCurve) return false;
+
+	const int32 NextLevel = GetNextLevel(AbilityStat);
+	OutNextCost = FMath::RoundToInt(CostCurve->GetFloatValue(NextLevel));
+
+	if (const UWorld* World = GetWorld())
+	{
+		if (const UTWIResourceSubsystem* Res = World->GetSubsystem<UTWIResourceSubsystem>())
+			return Res->GetGold() >= OutNextCost;
+	}
+
+	return false;
 }
 
 bool UTWIAbilityContainer::CanActivate() const
@@ -71,28 +112,18 @@ void UTWIAbilityContainer::PlaceAndActivate(ATWIPlayerController* InstigatorPC, 
 
 bool UTWIAbilityContainer::UpgradeStat(EAbilityStat AbilityStat)
 {
-	const FAbilityStat* StatData = GetFAbilityStat(AbilityStat);
-	if (!StatData) return false;
-	if (!StatData->CurveStat || !StatData->CurveCost) return false;
+	int32 NextCost = 0;
+	if (!CanUpgradeStat(AbilityStat, NextCost)) return false;
 
-	int32& Level = Levels.FindOrAdd(AbilityStat);
-	const int32 NextLevel = Level + 1;
-
-	const UCurveFloat* CostCurve = Cast<UCurveFloat>(StatData->CurveCost);
-	if (!CostCurve) return false;
-
-	const int32 Cost = FMath::RoundToInt(CostCurve->GetFloatValue(NextLevel));
-
-	UWorld* World = GetWorld();
-	if (!World) return false;
-
-	if (UTWIResourceSubsystem* Res = World->GetSubsystem<UTWIResourceSubsystem>())
+	if (const UWorld* World = GetWorld())
 	{
-		if (Res->GetGold() < Cost) return false;
-		Res->SpendGold(Cost);
-
-		Level = NextLevel;
-		return true;
+		if (UTWIResourceSubsystem* Res = World->GetSubsystem<UTWIResourceSubsystem>())
+		{
+			Res->SpendGold(NextCost);
+			int32& Level = Levels.FindOrAdd(AbilityStat);
+			Level++;
+			return true;
+		}
 	}
 
 	return false;

@@ -13,8 +13,9 @@ class UTWIAbilityContainer : public UObject
 
 	
 protected:
-	float GetStatValue(EAbilityStat Stat) const;
 	const FAbilityStat* GetFAbilityStat(EAbilityStat Stat) const;
+	int32 GetCurrentLevel(EAbilityStat Stat) const;
+	int32 GetNextLevel(EAbilityStat Stat) const;
 
 public:
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="Abilities")
@@ -42,6 +43,15 @@ public:
 	bool bPurchased = false;
 	
 	// ----- Function -----
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category="Ability")
+	float GetStatValue(EAbilityStat Stat) const;
+
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category="Ability")
+	float GetNextStatValue(EAbilityStat Stat) const;
+
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category="Ability")
+	bool CanUpgradeStat(EAbilityStat AbilityStat, int32& OutNextCost) const;
+	
 	UFUNCTION(BlueprintCallable, Category="Ability")
 	bool CanActivate() const;
 
