@@ -201,7 +201,7 @@ float UTWIWaveSubsystem::GetScaledSpawnRate() const
 
 float UTWIWaveSubsystem::GetTimeBetweenEnemyDamage() const
 {
-	if (WaveConfig) return 1.f;
+	if (!WaveConfig) return 1.f;
 
 	return WaveConfig->TimeBetweenEnemiesSpawn;
 }
