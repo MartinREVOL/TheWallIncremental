@@ -18,6 +18,12 @@ class THEWALLINCREMENTAL_API UTWIWaveConfig : public UDataAsset
 
 public:
 	// ====== Variables ======
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Wave|Gold", meta=(ToolTip="Minimum value of gold you get when an enemy is killed. Wil be rando between Min and Max Value."))
+	int MinGoldWhenEnemyKilled = 1;
+	
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Wave|Gold", meta=(ToolTip="Maximum value of gold you get when an enemy is killed. Wil be rando between Min and Max Value."))
+	int MaxGoldWhenEnemyKilled = 10;
+	
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Wave|Enemy", meta=(ClampMin="0.0", ClampMax="1.0", UIMin="0.0", UIMax="1.0",
 																			ToolTip="Percentage of HP lost per wave (0.1 = 10% less each wave)."))
 	float EnemyHPScaling = 0.1f;

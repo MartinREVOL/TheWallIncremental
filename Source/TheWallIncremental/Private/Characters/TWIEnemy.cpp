@@ -6,6 +6,7 @@
 #include "Characters/TWIWall.h"
 #include "Data/TWILogCategory.h"
 #include "Kismet/GameplayStatics.h"
+#include "Resources/TWIResourceSubsystem.h"
 #include "Wave/TWIWaveSubsystem.h"
 
 
@@ -127,7 +128,14 @@ void ATWIEnemy::UpgradeHealth(float Amount)
 void ATWIEnemy::DestroyEnemy()
 {
 	UE_LOG(TWIEnemy, Log, TEXT("Enemy Destroyed"));
-	GetWorld()->GetTimerManager().ClearAllTimersForObject(this);
+	if (UWorld* World = GetWorld())
+	{
+		World->GetTimerManager().ClearAllTimersForObject(this);
+		const int Min = World->GetSubsystem<UTWIWaveSubsystem>()->GetMinGoldWhenEnemyKilled();
+		const int Max = World->GetSubsystem<UTWIWaveSubsystem>()->GetMaxGoldWhenEnemyKilled();
+		const int RandomGold = FMath::RandRange(Min, Max);
+		World->GetSubsystem<UTWIResourceSubsystem>()->AddGold(RandomGold);
+	}
 	Destroy();
 }
 
