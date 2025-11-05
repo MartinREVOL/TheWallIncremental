@@ -62,4 +62,10 @@ public:
 
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "Wave")
 	float GetWaveDuration() { return WaveConfig->TimeBetweenWaves; }
+
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "Wave")
+	float GetMinGoldWhenEnemyKilled() { return WaveConfig->MinGoldWhenEnemyKilled; }
+
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "Wave")
+	float GetMaxGoldWhenEnemyKilled() { return WaveConfig->MaxGoldWhenEnemyKilled; }
 };
