@@ -17,7 +17,7 @@ ATWIEnemy::ATWIEnemy()
 	// Set this actor to call Tick() every frame.  You can turn this off to improve performance if you don't need it.
 	PrimaryActorTick.bCanEverTick = true;
 
-	CollisionBox  = CreateDefaultSubobject<UBoxComponent>(TEXT("CollisionBox"));
+	CollisionBox = CreateDefaultSubobject<UBoxComponent>(TEXT("CollisionBox"));
 	SetRootComponent(CollisionBox);
 	CollisionBox->SetBoxExtent(FVector(100.f, 100.f, 100.f));
 	CollisionBox->SetCollisionProfileName(TEXT("BlockAllDynamic"));
@@ -64,21 +64,14 @@ void ATWIEnemy::BeginPlay()
 	FVector WallForward = TargetWall->GetActorForwardVector();
 	FVector EnemyForward = -WallForward;
 	SetActorRotation(EnemyForward.Rotation());
-
-	// FBox Bounds = GetRootComponent()->Bounds.GetBox();
-	// HalfHeight = Bounds.GetExtent().Z / 2.f;
-	// HalfHeight += 1.f;
 }
 
 // Called every frame
 void ATWIEnemy::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
-
 	MoveToWall(DeltaTime);
 }
-
-
 
 void ATWIEnemy::MoveToWall(float DeltaTime)
 {
@@ -122,19 +115,14 @@ void ATWIEnemy::DealLittleWallDamage()
 		LittleWallInContact = nullptr;
 		return;
 	}
-
-	// LittleWallInContact->ReceiveDamage(DamageOnHit);
+	
+	LittleWallInContact->ReceiveDamage(DamageOnHit);
 	UE_LOG(TWIEnemy, Log, TEXT("Enemy dealing %f damage to little wall"), DamageOnHit);
 }
 
 bool ATWIEnemy::IsAlive() const
 {
 	return StatComponent->GetStat(EStat::HP) > 0.f;
-}
-
-void ATWIEnemy::UpgradeHealth(float Amount)
-{
-	StatComponent->AddToStat(EStat::HP, Amount);
 }
 
 void ATWIEnemy::DestroyEnemy()
@@ -191,14 +179,9 @@ void ATWIEnemy::OnHitWall(UPrimitiveComponent* HitComp, AActor* OtherActor, UPri
 	}
 }
 
-void ATWIEnemy::AddExternalImpulse(const FVector& Impulse)
+void ATWIEnemy::AddExternalForce(const FVector& Force)
 {
-	ExternalVelocity += Impulse;
-}
-
-void ATWIEnemy::AddExternalForce(const FVector& Force, float DeltaTime)
-{
-	ExternalVelocity += Force * DeltaTime;
+	ExternalVelocity += Force;
 }
 
 

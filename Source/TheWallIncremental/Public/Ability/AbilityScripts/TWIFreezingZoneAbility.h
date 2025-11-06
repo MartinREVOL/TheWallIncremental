@@ -14,7 +14,7 @@ class ATWIFreezingZoneAbility : public ATWIAbility
 public:
 	// 0.5 => l’ennemi tournera à 50% de sa vitesse (time dilation = 0.5)
 	UPROPERTY(EditDefaultsOnly, Category="Freeze")
-	float SlowDilation = 0.5f;
+	float SlowDilation = 0.2f;
 
 	// Combien de temps on "rafraîchit" le slow à chaque tick logique.
 	UPROPERTY(EditDefaultsOnly, Category="Freeze")

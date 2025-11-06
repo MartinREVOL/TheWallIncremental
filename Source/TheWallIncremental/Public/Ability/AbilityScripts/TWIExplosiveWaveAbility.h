@@ -10,8 +10,8 @@ class ATWIExplosiveWaveAbility : public ATWIAbility
 	GENERATED_BODY()
 
 public:
-	UPROPERTY(EditDefaultsOnly, Category="ExplosiveWave")
-	float RadiusScaleOnActivate = 0.75f;
+	// UPROPERTY(EditDefaultsOnly, Category="ExplosiveWave")
+	// float RadiusScaleOnActivate = 0.75f;
 
 protected:
 	virtual void OnActivate() override;

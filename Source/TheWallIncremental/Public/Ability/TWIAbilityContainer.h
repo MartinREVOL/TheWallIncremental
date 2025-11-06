@@ -44,6 +44,9 @@ public:
 	
 	// ----- Function -----
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category="Ability")
+	int32 GetNextUpgradeCost(EAbilityStat Stat) const;
+	
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category="Ability")
 	float GetStatValue(EAbilityStat Stat) const;
 
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category="Ability")

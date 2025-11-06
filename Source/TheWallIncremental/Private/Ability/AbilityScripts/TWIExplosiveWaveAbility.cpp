@@ -4,7 +4,7 @@
 
 void ATWIExplosiveWaveAbility::OnActivate()
 {
-	RadiusMultiplier = RadiusScaleOnActivate;
+	// RadiusMultiplier = RadiusScaleOnActivate;
 
 	// Touche tout ce qui est déjà dans la zone à l'instant T
 	if (Sphere)

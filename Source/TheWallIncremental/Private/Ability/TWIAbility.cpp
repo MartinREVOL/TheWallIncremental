@@ -1,6 +1,7 @@
 ﻿#include "Ability/TWIAbility.h"
+
+#include "Ability/AbilityScripts/TWILittleWallAbility.h"
 #include "Characters/TWIEnemy.h"
-#include "Kismet/GameplayStatics.h"
 #include "Components/SphereComponent.h"
 
 ATWIAbility::ATWIAbility()
@@ -14,23 +15,24 @@ ATWIAbility::ATWIAbility()
 	Sphere->SetGenerateOverlapEvents(false);
 }
 
-void ATWIAbility::InitializeAbility(const FVector& InTarget, float InLifetime, float InRadius, float InDamagePerTick)
+void ATWIAbility::InitializeAbility(const FVector& InTarget, float InLifetime, float InRadius, float InDamagePerTick, const TSubclassOf<ATWIAbility> AbilityClass)
 {
 	Target = InTarget;
 	Lifetime = InLifetime;
 	Radius = InRadius;
 	DamagePerTick = InDamagePerTick;
 	SetActorLocation(Target);
-	DrawDebugSphere(GetWorld(), InTarget, Radius, 16, FColor::Green, false, Lifetime);
+	if (!AbilityClass->IsChildOf(ATWILittleWallAbility::StaticClass()))
+		DrawDebugSphere(GetWorld(), InTarget, Radius, 16, FColor::Green, false, Lifetime);
 }
 
 void ATWIAbility::ActivateAbility()
 {
 	if (bUseArea && Sphere)
 	{
-		const float UseRadius = FMath::Max(10.f, Radius * FMath::Max(0.01f, RadiusMultiplier));
+		// const float UseRadius = FMath::Max(10.f, Radius * FMath::Max(0.01f, RadiusMultiplier));
 		Sphere->SetWorldLocation(Target);
-		Sphere->SetSphereRadius(UseRadius);
+		Sphere->SetSphereRadius(/*UseRadius*/Radius);
 		Sphere->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
 		Sphere->SetCollisionResponseToAllChannels(ECR_Ignore);
 		Sphere->SetCollisionResponseToChannel(ECC_WorldDynamic, ECR_Overlap);
@@ -70,8 +72,7 @@ void ATWIAbility::Tick(float DeltaSeconds)
 	OnVFXTickAbility(DeltaSeconds);
 }
 
-void ATWIAbility::HandleBeginOverlap(UPrimitiveComponent*, AActor* OtherActor,
-	UPrimitiveComponent*, int32, bool, const FHitResult&)
+void ATWIAbility::HandleBeginOverlap(UPrimitiveComponent*, AActor* OtherActor, UPrimitiveComponent*, int32, bool, const FHitResult&)
 {
 	if (!OtherActor || OtherActor == this) return;
 	OverlappedActors.Add(OtherActor);

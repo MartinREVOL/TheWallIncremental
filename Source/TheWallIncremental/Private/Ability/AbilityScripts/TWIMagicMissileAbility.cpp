@@ -3,7 +3,7 @@
 
 void ATWIMagicMissileAbility::OnActivate()
 {
-	RadiusMultiplier = RecommendedRadiusMultiplier;
+	// RadiusMultiplier = RecommendedRadiusMultiplier;
 }
 
 void ATWIMagicMissileAbility::OnLogicAbilityTick()

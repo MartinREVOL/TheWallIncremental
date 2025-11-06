@@ -3,26 +3,24 @@
 
 void ATWICycloneAbility::OnActivate()
 {
-	RadiusMultiplier = RadiusScale;
 }
 
 
 void ATWICycloneAbility::OnLogicAbilityTick()
 {
-	const FVector Center = GetActorLocation();
+	FVector Center = GetActorLocation();
 
 	ForEachEnemyInArea([&](ATWIEnemy& E)
 	{
 		DealDamage(&E, DamagePerTick);
 		
-		const FVector ToCenter3D = Center - E.GetActorLocation();
-		FVector ToCenter = ToCenter3D; 
-		ToCenter.Z = 1.0f;
+		FVector CenterXY = FVector(Center.X, Center.Y, E.GetActorLocation().Z);
+		FVector ToCenter = CenterXY - E.GetActorLocation();
 		const float Dist = ToCenter.Size();
 		if (Dist <= KINDA_SMALL_NUMBER) return;
 
 		const FVector Dir = ToCenter / Dist;
 
-		E.AddExternalForce(Dir * PullStrength, LogicTickInterval);
+		E.AddExternalForce(Dir * PullStrength);
 	});
 }

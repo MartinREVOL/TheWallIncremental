@@ -3,6 +3,7 @@
 #include "CoreMinimal.h"
 #include "Ability/TWIAbility.h"
 #include "Components/StaticMeshComponent.h"
+#include "Components/TWIStatComponent.h"
 #include "TWILittleWallAbility.generated.h"
 
 
@@ -11,19 +12,27 @@ class ATWILittleWallAbility : public ATWIAbility
 {
 	GENERATED_BODY()
 
-public:
-	ATWILittleWallAbility();
-
-	
-	UPROPERTY(EditDefaultsOnly, Category="Wall")
-	UStaticMesh* DefaultWallMesh = nullptr;
+private:
+	bool IsAlive() const;
 
 protected:
 	virtual void OnActivate() override;
 
-private:
-	UPROPERTY(VisibleAnywhere, Category="Wall")
-	UStaticMeshComponent* WallMesh = nullptr;
+public:
+	ATWILittleWallAbility();
 
-	void SetupWallCollision();
+	// ====== Components ======
+	UPROPERTY(VisibleAnywhere, Category="Little Wall")
+	UStaticMeshComponent* WallMesh = nullptr;
+	
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Little Wall")
+	UTWIStatComponent* StatComponent;
+	
+	UPROPERTY(VisibleAnywhere, Category="Little Wall")
+	UStaticMesh* DefaultWallMesh = nullptr;
+
+	// ====== Functions ======
+	UFUNCTION(BlueprintCallable, Category = "Little Wall")
+	void ReceiveDamage(float Amount);
+
 };

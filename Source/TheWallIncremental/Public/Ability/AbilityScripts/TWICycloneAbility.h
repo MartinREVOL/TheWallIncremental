@@ -12,12 +12,7 @@ class ATWICycloneAbility : public ATWIAbility
 
 public:
 	UPROPERTY(EditDefaultsOnly, Category="Cyclone")
-	float PullStrength = 300.f; // uu/s
-
-	UPROPERTY(EditDefaultsOnly, Category="Cyclone")
-	float RadiusScale = 1.5f;
-
-	float CorrectEnemyHeight = 0.f;
+	float PullStrength = 200.f; // uu/s
 
 	float HalfEHeight;
 

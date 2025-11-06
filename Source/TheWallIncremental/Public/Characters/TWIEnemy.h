@@ -57,7 +57,7 @@ public:
 	UTWIStatComponent* StatComponent;
 
 	// ====== Variables ======
-	//inline static float HalfHeight;
+	float HalfHeight = 0.f;
 
 	// ====== Functions ======
 	UFUNCTION(BlueprintCallable, Category = "Enemy")
@@ -76,11 +76,8 @@ public:
 	bool IsAlive() const;
 
 	UFUNCTION(BlueprintCallable, Category = "Enemy")
-	void UpgradeHealth(float Amount);
-
-	UFUNCTION(BlueprintCallable, Category = "Enemy")
 	void DestroyEnemy();
 
-	void AddExternalImpulse(const FVector& Impulse);
-	void AddExternalForce(const FVector& Force, float DeltaTime);
+	UFUNCTION(BlueprintCallable, Category = "Enemy")
+	void AddExternalForce(const FVector& Force);
 };

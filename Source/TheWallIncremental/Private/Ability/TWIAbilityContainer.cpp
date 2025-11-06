@@ -25,6 +25,22 @@ int32 UTWIAbilityContainer::GetNextLevel(EAbilityStat Stat) const
 	return GetCurrentLevel(Stat) + 1;
 }
 
+int32 UTWIAbilityContainer::GetNextUpgradeCost(EAbilityStat Stat) const
+{
+	int32 NextCost = 0;
+
+	const FAbilityStat* StatData = GetFAbilityStat(Stat);
+	if (!StatData || !StatData->CurveCost) return NextCost;
+
+	const UCurveFloat* CostCurve = Cast<UCurveFloat>(StatData->CurveCost);
+	if (!CostCurve) return NextCost;
+	
+	const int32 NextLevel = GetNextLevel(Stat);
+	NextCost = FMath::RoundToInt(CostCurve->GetFloatValue(NextLevel));
+	
+	return NextCost;
+}
+
 float UTWIAbilityContainer::GetStatValue(EAbilityStat Stat) const
 {
 	const FAbilityStat* StatData = GetFAbilityStat(Stat);
@@ -104,7 +120,7 @@ void UTWIAbilityContainer::PlaceAndActivate(ATWIPlayerController* InstigatorPC, 
 	const float CooldownVal = GetStatValue(EAbilityStat::Cooldown);
 
 	// todo --> tester que ces trucs marche bien
-	Ability->InitializeAbility(WorldLocation, LifeTimeVal, RadiusVal, DamageVal/*, InstigatorPC*/);
+	Ability->InitializeAbility(WorldLocation, LifeTimeVal, RadiusVal, DamageVal, AbilityClass);
 	Ability->ActivateAbility();
 
 	NextReadyTime = World->GetTimeSeconds() + CooldownVal;

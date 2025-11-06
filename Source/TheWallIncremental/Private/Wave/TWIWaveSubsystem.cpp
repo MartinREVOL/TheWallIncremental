@@ -163,6 +163,7 @@ void UTWIWaveSubsystem::SpawnEnemyBatch()
 			float EnemyScaledHP = GetEnemyScaledHP(EnemyActor);
 			EnemyActor->StatComponent->SetStat(EStat::MaxHP, EnemyScaledHP);
 			EnemyActor->StatComponent->SetStat(EStat::HP, EnemyScaledHP);
+			EnemyActor->HalfHeight = HalfHeight;
 		}
 	}
 
