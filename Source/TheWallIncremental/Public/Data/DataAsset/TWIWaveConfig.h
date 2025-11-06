@@ -28,7 +28,7 @@ public:
 	int MaxGoldWhenEnemyKilled = 10;
 	
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Wave|Enemy", meta=(ClampMin="0.0", ClampMax="1.0", UIMin="0.0", UIMax="1.0",
-																			ToolTip="Percentage of HP lost per wave (0.1 = 10% less each wave)."))
+																			ToolTip="Percentage of HP gained per wave (0.1 = 10% gained each wave)."))
 	float EnemyHPScaling = 0.1f;
 	
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Wave|Enemy", meta=(ClampMin="0.0", ClampMax="1.0", UIMin="0.0", UIMax="1.0",
