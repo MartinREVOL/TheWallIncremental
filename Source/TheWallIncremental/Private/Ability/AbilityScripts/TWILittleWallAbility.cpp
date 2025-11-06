@@ -15,11 +15,25 @@ ATWILittleWallAbility::ATWILittleWallAbility()
 
 	// Creates a stat component to manage the health and state of the wall.
 	StatComponent = CreateDefaultSubobject<UTWIStatComponent>(TEXT("StatComponent"));
-	StatComponent->InitializeStat(EStat::MaxHP, 100.f);
+	StatComponent->InitializeStat(EStat::MaxHP, 1000.f);
 	StatComponent->InitializeStat(EStat::HP, 0.f);
 
 	// Little Wall does not use an area of effect (no overlapping detection).
 	bUseArea = false;
+}
+
+// Called when the game starts or when spawned
+void ATWILittleWallAbility::BeginPlay()
+{
+	Super::BeginPlay();
+
+	// If the HP stat was removed, we add it again to the map because it is required
+	if (!StatComponent->HasStat(EStat::HP))
+		StatComponent->InitializeStat(EStat::HP, 0.f);
+
+	// Initialize HP to MaxHP
+	float maxHP = StatComponent->GetStat(EStat::MaxHP);
+	StatComponent->SetStat(EStat::HP, maxHP);
 }
 
 void ATWILittleWallAbility::OnActivate()

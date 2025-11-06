@@ -70,7 +70,10 @@ void ATWIAbility::Tick(float DeltaSeconds)
 		Lifetime -= DeltaSeconds;
 		if (Lifetime <= 0.f)
 		{
-			DestroyAbility();
+			if (this->GetClass() != ATWILittleWallAbility::StaticClass())
+			{
+				DestroyAbility();
+			}
 			return;
 		}
 	}

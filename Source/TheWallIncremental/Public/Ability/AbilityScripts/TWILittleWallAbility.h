@@ -25,6 +25,8 @@ protected:
 	// ====== Functions ======
 	virtual void OnActivate() override;
 
+	virtual void BeginPlay() override;
+
 public:
 	ATWILittleWallAbility();
 

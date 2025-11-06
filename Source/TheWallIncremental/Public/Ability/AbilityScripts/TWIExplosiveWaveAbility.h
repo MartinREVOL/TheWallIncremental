@@ -16,5 +16,5 @@ class ATWIExplosiveWaveAbility : public ATWIAbility
 
 protected:
 	// ====== Functions ======
-	virtual void OnActivate() override;
+	virtual void OnLogicAbilityTick() override;
 };
