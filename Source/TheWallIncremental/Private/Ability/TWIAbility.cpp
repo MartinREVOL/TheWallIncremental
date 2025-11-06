@@ -22,30 +22,36 @@ void ATWIAbility::InitializeAbility(const FVector& InTarget, float InLifetime, f
 	Radius = InRadius;
 	DamagePerTick = InDamagePerTick;
 	SetActorLocation(Target);
+
+	// If the ability is not of type ATWILittleWallAbility, draw a debug sphere to visualize the AOE.
+	// Not useful for Little Wall Ability because it is a wall, and rectangular.
 	if (!AbilityClass->IsChildOf(ATWILittleWallAbility::StaticClass()))
 		DrawDebugSphere(GetWorld(), InTarget, Radius, 16, FColor::Green, false, Lifetime);
 }
 
 void ATWIAbility::ActivateAbility()
 {
+	// Check if the area of effect (AOE) should be used and configure the sphere's collision properties.
 	if (bUseArea && Sphere)
 	{
-		// const float UseRadius = FMath::Max(10.f, Radius * FMath::Max(0.01f, RadiusMultiplier));
 		Sphere->SetWorldLocation(Target);
-		Sphere->SetSphereRadius(/*UseRadius*/Radius);
+		Sphere->SetSphereRadius(Radius);
 		Sphere->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
 		Sphere->SetCollisionResponseToAllChannels(ECR_Ignore);
 		Sphere->SetCollisionResponseToChannel(ECC_WorldDynamic, ECR_Overlap);
 		Sphere->SetGenerateOverlapEvents(true);
+
+		// Register handlers for begin and end overlap events.
 		Sphere->OnComponentBeginOverlap.AddDynamic(this, &ATWIAbility::HandleBeginOverlap);
 		Sphere->OnComponentEndOverlap.AddDynamic(this, &ATWIAbility::HandleEndOverlap);
 	}
-	OnActivate();
+	
+	OnActivate(); // Custom activation logic, defined in Blueprint or subclasses.
 }
 
 void ATWIAbility::DestroyAbility()
 {
-	OnEnd();
+	OnEnd(); // Calls a custom cleanup logic, useful for releasing resources or stopping effects.
 	Destroy();
 }
 
@@ -58,6 +64,7 @@ void ATWIAbility::Tick(float DeltaSeconds)
 {
 	Super::Tick(DeltaSeconds);
 
+	// Reduce the lifetime with each tick and destroy the ability once the time has expired.
 	if (Lifetime > 0.f)
 	{
 		Lifetime -= DeltaSeconds;
@@ -68,8 +75,8 @@ void ATWIAbility::Tick(float DeltaSeconds)
 		}
 	}
 	
-	OnLogicAbilityTick();
-	OnVFXTickAbility(DeltaSeconds);
+	OnLogicAbilityTick(); // Call ability-specific logic implemented in subclasses.
+	OnVFXTickAbility(DeltaSeconds); // Handle visual effects updates here. --> not used for not in our case, but useful for future implementation
 }
 
 void ATWIAbility::HandleBeginOverlap(UPrimitiveComponent*, AActor* OtherActor, UPrimitiveComponent*, int32, bool, const FHitResult&)
@@ -91,7 +98,7 @@ void ATWIAbility::ForEachEnemyInArea(TFunctionRef<void(ATWIEnemy&)> Fn)
 		if (!Weak.IsValid()) continue;
 		if (ATWIEnemy* Enemy = Cast<ATWIEnemy>(Weak.Get()))
 		{
-			Fn(*Enemy);
+			Fn(*Enemy); // Apply the given function to the enemy.
 		}
 	}
 }

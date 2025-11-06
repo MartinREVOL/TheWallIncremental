@@ -1,6 +1,4 @@
-﻿// Fill out your copyright notice in the Description page of Project Settings.
-
-#pragma once
+﻿#pragma once
 
 #include "CoreMinimal.h"
 #include "TWIWall.h"
@@ -9,8 +7,13 @@
 #include "GameFramework/Actor.h"
 #include "TWIEnemy.generated.h"
 
-class ATWILittleWallAbility; 
+class ATWILittleWallAbility;
 
+/**
+ * ATWIEnemy is an actor class that represents an enemy in the game.
+ * It moves toward a target wall and interacts with various environmental objects,
+ * participating in combat mechanics such as dealing damage or receiving damage.
+ */
 UCLASS()
 class THEWALLINCREMENTAL_API ATWIEnemy : public AActor
 {
@@ -23,26 +26,28 @@ private:
 	ATWIWall* WallInContact = nullptr;
 	FTimerHandle LittleWallDamageTimerHandle;
 	ATWILittleWallAbility* LittleWallInContact = nullptr;
+	FVector ExternalVelocity = FVector::ZeroVector;
 
 protected:
 	// Called when the game starts or when spawned
 	virtual void BeginPlay() override;
 
 	// ====== Components ======
-	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Wall")
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Enemy")
 	UBoxComponent* CollisionBox ;
 	
-	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Wall")
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Enemy")
 	UStaticMeshComponent* MeshComponent;
+	
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, BlueprintGetter=GetStatComponent, Category = "Enemy")
+	UTWIStatComponent* StatComponent;
 
 	// ====== Variables ======
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Enemy")
 	float DamageOnHit = 10.f;
 
-	UPROPERTY(EditAnywhere, Category="Movement")
+	UPROPERTY(EditAnywhere, Category="Enemy")
 	float ExternalDamping = 4.f;
-	
-	FVector ExternalVelocity = FVector::ZeroVector;
 
 	// ====== Functions ======
 	UFUNCTION()
@@ -52,14 +57,13 @@ public:
 	ATWIEnemy();
 	virtual void Tick(float DeltaTime) override;
 
-	// ====== Components ======
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Enemy")
-	UTWIStatComponent* StatComponent;
-
 	// ====== Variables ======
 	float HalfHeight = 0.f;
 
 	// ====== Functions ======
+	UFUNCTION(BlueprintCallable, Category="Enemy")
+	UTWIStatComponent* GetStatComponent() const { return StatComponent; }
+	
 	UFUNCTION(BlueprintCallable, Category = "Enemy")
 	void MoveToWall(float DeltaTime);
 

@@ -1,6 +1,4 @@
-﻿// Fill out your copyright notice in the Description page of Project Settings.
-
-#pragma once
+﻿#pragma once
 
 #include "CoreMinimal.h"
 #include "Components/ArrowComponent.h"
@@ -8,13 +6,17 @@
 #include "GameFramework/Actor.h"
 #include "TWISpawnZone.generated.h"
 
+/**
+ * Represents a spawn zone that provides functionality for generating random
+ * spawn points within a box-shaped area. This class is intended to be used
+ * in game environments where objects or entities need to be spawned.
+ */
 UCLASS()
 class THEWALLINCREMENTAL_API ATWISpawnZone : public AActor
 {
 	GENERATED_BODY()
 
 protected:
-	// Called when the game starts or when spawned
 	virtual void BeginPlay() override;
 
 	// ====== Components ======

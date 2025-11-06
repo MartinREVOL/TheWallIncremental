@@ -1,15 +1,18 @@
-﻿// Fill out your copyright notice in the Description page of Project Settings.
-
-#pragma once
+﻿#pragma once
 
 #include "CoreMinimal.h"
 #include "Characters/TWIEnemy.h"
 #include "Engine/DataAsset.h"
-#include "Wave/TWISpawnZone.h"
 #include "TWIWaveConfig.generated.h"
 
 /**
- * 
+ * This class defines the parameters used to control the behavior of enemy waves, including gold rewards,
+ * scaling of enemy health and spawn rates, and spawning configurations like the number of enemies per wave,
+ * spawn intervals, and wave durations. It is designed to be editable in the Unreal Engine editor and used dynamically
+ * within the wave subsystem of the game.
+ *
+ * The wave subsystem uses the configurations provided by this class to dynamically control
+ * game difficulty and wave progression.
  */
 UCLASS()
 class THEWALLINCREMENTAL_API UTWIWaveConfig : public UDataAsset

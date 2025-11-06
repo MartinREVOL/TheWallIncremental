@@ -1,19 +1,20 @@
-﻿// Fill out your copyright notice in the Description page of Project Settings.
-
-#pragma once
+﻿#pragma once
 
 #include "CoreMinimal.h"
 #include "Components/ActorComponent.h"
 #include "Data/Types.h"
 #include "TWIStatComponent.generated.h"
 
-
+/**
+ * UTWIStatComponent is a customizable component that allows actors to manage a collection of statistical data
+ * (e.g., health, speed, etc.) represented by key-value pairs, where the key is an enumeration of type EStat.
+ * This component exposes several methods for modifying, querying, and initializing these stats.
+ * It is designed to be used in conjunction with Blueprints and integrates seamlessly into the Unreal Engine ecosystem.
+ */
 UCLASS(ClassGroup=(Custom), meta=(BlueprintSpawnableComponent))
 class THEWALLINCREMENTAL_API UTWIStatComponent : public UActorComponent
 {
 	GENERATED_BODY()
-
-private:
 
 protected:
 	virtual void BeginPlay() override;

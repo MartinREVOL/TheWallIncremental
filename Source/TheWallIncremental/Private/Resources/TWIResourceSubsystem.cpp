@@ -1,7 +1,5 @@
-﻿// Fill out your copyright notice in the Description page of Project Settings.
+﻿#include "Resources/TWIResourceSubsystem.h"
 
-
-#include "TheWallIncremental/Public/Resources/TWIResourceSubsystem.h"
 #include "Data/TWILogCategory.h"
 
 void UTWIResourceSubsystem::Initialize(FSubsystemCollectionBase& Collection)
@@ -28,9 +26,4 @@ void UTWIResourceSubsystem::SpendGold(const int32 Amount)
 	Gold = FMath::Max(0, Gold - Amount);
 	UE_LOG(TWIResourceSubsystem, Log, TEXT("Spend %d Gold"), Amount);
 	UE_LOG(TWIResourceSubsystem, Log, TEXT("Current Gold: %d"), Gold);
-}
-
-int32 UTWIResourceSubsystem::GetGold() const
-{
-	return Gold;
 }

@@ -1,6 +1,4 @@
-﻿// Fill out your copyright notice in the Description page of Project Settings.
-
-#pragma once
+﻿#pragma once
 
 #include "CoreMinimal.h"
 #include "Components/BoxComponent.h"
@@ -8,6 +6,10 @@
 #include "GameFramework/Actor.h"
 #include "TWIWall.generated.h"
 
+/**
+ * This class provides functionality for managing the wall's health, handling damage,
+ * and responding to destruction. It includes collision and mesh components as well as an embedded stat component for handling wall stats such as health.
+ */
 UCLASS()
 class THEWALLINCREMENTAL_API ATWIWall : public AActor
 {

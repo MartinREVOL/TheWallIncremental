@@ -6,16 +6,23 @@
 #include "Components/TWIStatComponent.h"
 #include "TWILittleWallAbility.generated.h"
 
-
+/**
+ * Represents an ability to create a small defensive wall in the game.
+ *
+ * This class inherits from ATWIAbility and implements functionality to activate
+ * a defensive wall, process damage, and manage wall statistics using its components.
+ */
 UCLASS()
 class ATWILittleWallAbility : public ATWIAbility
 {
 	GENERATED_BODY()
 
 private:
+	// ====== Variables ======
 	bool IsAlive() const;
 
 protected:
+	// ====== Functions ======
 	virtual void OnActivate() override;
 
 public:
@@ -34,5 +41,4 @@ public:
 	// ====== Functions ======
 	UFUNCTION(BlueprintCallable, Category = "Little Wall")
 	void ReceiveDamage(float Amount);
-
 };

@@ -6,16 +6,19 @@ ATWILittleWallAbility::ATWILittleWallAbility()
 {
 	WallMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("WallMesh"));
 	RootComponent = WallMesh;
+
+	// Configures the wall mesh with movable mobility, basic collision properties, and disabled overlap events.
 	WallMesh->SetMobility(EComponentMobility::Movable);
 	WallMesh->SetCollisionEnabled(ECollisionEnabled::QueryAndPhysics);
 	WallMesh->SetCollisionResponseToAllChannels(ECR_Block);
 	WallMesh->SetGenerateOverlapEvents(false);
 
+	// Creates a stat component to manage the health and state of the wall.
 	StatComponent = CreateDefaultSubobject<UTWIStatComponent>(TEXT("StatComponent"));
 	StatComponent->InitializeStat(EStat::MaxHP, 100.f);
 	StatComponent->InitializeStat(EStat::HP, 0.f);
 
-	// No Overlap Zone
+	// Little Wall does not use an area of effect (no overlapping detection).
 	bUseArea = false;
 }
 

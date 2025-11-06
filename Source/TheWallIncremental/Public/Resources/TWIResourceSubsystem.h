@@ -1,13 +1,13 @@
-﻿// Fill out your copyright notice in the Description page of Project Settings.
-
-#pragma once
+﻿#pragma once
 
 #include "CoreMinimal.h"
 #include "Subsystems/WorldSubsystem.h"
 #include "TWIResourceSubsystem.generated.h"
 
 /**
- * 
+ * UTWIResourceSubsystem is responsible for handling resource-related functionality, such as
+ * adding, spending, and retrieving the current amount of gold. This subsystem can be accessed
+ * globally within the game world and is initialized and deinitialized as part of the `UWorldSubsystem`.
  */
 UCLASS()
 class THEWALLINCREMENTAL_API UTWIResourceSubsystem : public UWorldSubsystem
@@ -30,5 +30,5 @@ public:
 	void SpendGold(const int32 Amount);
 
 	UFUNCTION(BlueprintCallable, Category = "Resources")
-	int32 GetGold() const;
+	int32 GetGold() const { return Gold; }
 };

@@ -1,17 +1,11 @@
-﻿// Fill out your copyright notice in the Description page of Project Settings.
-
-
-#include "TheWallIncremental/Public/Characters/TWIWall.h"
+﻿#include "TheWallIncremental/Public/Characters/TWIWall.h"
 
 #include "Data/TWILogCategory.h"
 #include "Wave/TWIWaveSubsystem.h"
 
-
-// Sets default values
 ATWIWall::ATWIWall()
 {
-	// Set this actor to call Tick() every frame.  You can turn this off to improve performance if you don't need it.
-	PrimaryActorTick.bCanEverTick = true;
+	PrimaryActorTick.bCanEverTick = false;
 
 	CollisionBox  = CreateDefaultSubobject<UBoxComponent>(TEXT("CollisionBox"));
 	SetRootComponent(CollisionBox);

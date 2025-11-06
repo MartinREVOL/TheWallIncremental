@@ -3,65 +3,51 @@
 #include "Components/SphereComponent.h"
 #include "TWIAbility.generated.h"
 
+/**
+ * Base class for an ability in the game, derived from AActor.
+ * This class provides functionality for activating abilities, managing their lifetime and area, and inflicting damage on overlapping actors.
+ */
 UCLASS()
 class ATWIAbility : public AActor
 {
 	GENERATED_BODY()
-
-public:
-	ATWIAbility();
-
-	void InitializeAbility(const FVector& InTarget, float InLifetime, float InRadius, float InDamagePerTick, const TSubclassOf<ATWIAbility> AbilityClass);
-	void ActivateAbility();
-	void DestroyAbility();
-
+	
 protected:
 	virtual void BeginPlay() override;
-	virtual void Tick(float DeltaSeconds) override;
 
-	// Hooks for child classes
-	virtual void OnActivate() {}
-	virtual void OnEnd() {}
-	virtual void OnLogicAbilityTick() {}
-	virtual void OnVFXTickAbility(float Delta) {}
-
+	// ====== Variables ======
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly)
 	USphereComponent* Sphere = nullptr;
 
-	// Paramètres déjà présents dans ta base
-	UPROPERTY(EditDefaultsOnly, Category="Ability|Area")
+	UPROPERTY(EditDefaultsOnly, Category="Ability")
 	bool bUseArea = true;
-
-	// UPROPERTY(EditDefaultsOnly, Category="Ability|Area")
-	// float RadiusMultiplier = 1.f;
-	//
-	// UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Ability|Tick")
-	// float LogicTickInterval = 0.2f;
-	//
-	// UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Ability|Runtime")
-	// float LogicTickAccumulator = 0.f;
-
-	UPROPERTY(BlueprintReadOnly, Category="Ability|Runtime")
+	
 	FVector Target = FVector::ZeroVector;
-
-	UPROPERTY(BlueprintReadOnly, Category="Ability|Runtime")
 	float Lifetime = 0.f;
-
-	UPROPERTY(BlueprintReadOnly, Category="Ability|Runtime")
 	float Radius = 0.f;
-
-	UPROPERTY(BlueprintReadOnly, Category="Ability|Runtime")
 	float DamagePerTick = 0.f;
+	TSet<TWeakObjectPtr<AActor>> OverlappedActors;
 
-	// === Overlaps ===
+	// ====== Functions ======
 	UFUNCTION()
 	void HandleBeginOverlap(UPrimitiveComponent* OverlappedComp, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult);
 
 	UFUNCTION()
 	void HandleEndOverlap(UPrimitiveComponent* OverlappedComp, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex);
-
-	TSet<TWeakObjectPtr<AActor>> OverlappedActors;
-
+	
+	virtual void OnActivate() {}
+	virtual void OnEnd() {}
+	virtual void OnLogicAbilityTick() {}
+	virtual void OnVFXTickAbility(float Delta) {}
 	void ForEachEnemyInArea(TFunctionRef<void(class ATWIEnemy&)> Fn);
 	void DealDamage(AActor* TargetActor, float Amount);
+	void DestroyAbility();
+	
+public:
+	ATWIAbility();
+	virtual void Tick(float DeltaSeconds) override;
+
+	// ====== Functions ======
+	void InitializeAbility(const FVector& InTarget, float InLifetime, float InRadius, float InDamagePerTick, const TSubclassOf<ATWIAbility> AbilityClass);
+	void ActivateAbility();
 };

@@ -3,21 +3,25 @@
 #include "CoreMinimal.h"
 #include "TWIAbility.h"
 #include "Data/Types.h"
-#include "Resources/TWIResourceSubsystem.h"
 #include "TWIAbilityContainer.generated.h"
 
+/**
+ * UTWIAbilityContainer is a blueprintable UObject that functions as a container for handling ability information
+ * and functionality.
+ */
 UCLASS(BlueprintType, Blueprintable)
 class UTWIAbilityContainer : public UObject
 {
 	GENERATED_BODY()
-
 	
 protected:
+	// ====== Functions ======
 	const FAbilityStat* GetFAbilityStat(EAbilityStat Stat) const;
 	int32 GetCurrentLevel(EAbilityStat Stat) const;
 	int32 GetNextLevel(EAbilityStat Stat) const;
 
 public:
+	// ====== Variables ======
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="Abilities")
 	FString AbilityName = "No Name";
 	
@@ -42,7 +46,13 @@ public:
 	UPROPERTY(BlueprintReadWrite, Category="Ability")
 	bool bPurchased = false;
 	
-	// ----- Function -----
+	UPROPERTY(BlueprintReadOnly, Category="Runtime")
+	TMap<EAbilityStat, int32> Levels;
+
+	UPROPERTY(BlueprintReadOnly, Category="Runtime")
+	float NextReadyTime = 0.f;
+	
+	// ====== Functions ======
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category="Ability")
 	int32 GetNextUpgradeCost(EAbilityStat Stat) const;
 	
@@ -63,11 +73,4 @@ public:
 
 	UFUNCTION(BlueprintCallable, Category="Ability")
 	bool UpgradeStat(EAbilityStat AbilityStat);
-
-	// ----- Runtime -----
-	UPROPERTY(BlueprintReadOnly, Category="Runtime")
-	TMap<EAbilityStat, int32> Levels;
-
-	UPROPERTY(BlueprintReadOnly, Category="Runtime")
-	float NextReadyTime = 0.f;
 };

@@ -1,7 +1,4 @@
-﻿// Fill out your copyright notice in the Description page of Project Settings.
-
-
-#include "TheWallIncremental/Public/Wave/TWIWaveSubsystem.h"
+﻿#include "TheWallIncremental/Public/Wave/TWIWaveSubsystem.h"
 
 #include "Characters/TWIEnemy.h"
 #include "Characters/TWIWall.h"
@@ -158,11 +155,11 @@ void UTWIWaveSubsystem::SpawnEnemyBatch()
 	if (ATWIEnemy* EnemyActor = Cast<ATWIEnemy>(Enemy))
 	{
 		// Apply HP scaling to enemy
-		if (EnemyActor->StatComponent)
+		if (EnemyActor->GetStatComponent())
 		{
 			float EnemyScaledHP = GetEnemyScaledHP(EnemyActor);
-			EnemyActor->StatComponent->SetStat(EStat::MaxHP, EnemyScaledHP);
-			EnemyActor->StatComponent->SetStat(EStat::HP, EnemyScaledHP);
+			EnemyActor->GetStatComponent()->SetStat(EStat::MaxHP, EnemyScaledHP);
+			EnemyActor->GetStatComponent()->SetStat(EStat::HP, EnemyScaledHP);
 			EnemyActor->HalfHeight = HalfHeight;
 		}
 	}
@@ -174,9 +171,6 @@ void UTWIWaveSubsystem::EndGame()
 {
 	UE_LOG(TWIWaveSubsystem, Log, TEXT("Game Over !"));
 	GetWorld()->GetTimerManager().ClearAllTimersForObject(this);
-
-	// Not necesary because enemy stop moving when wall dead
-	// UGameplayStatics::SetGamePaused(GetWorld(), true);
 }
 
 float UTWIWaveSubsystem::GetEnemyScaledHP(ATWIEnemy* Enemy) const
@@ -184,7 +178,7 @@ float UTWIWaveSubsystem::GetEnemyScaledHP(ATWIEnemy* Enemy) const
 	if (!Enemy || !WaveConfig) return 0.f;
 
 	float Growth = WaveConfig->EnemyHPScaling * WaveIndex;
-	float ScaledHP = Enemy->StatComponent->GetStat(EStat::MaxHP) * (1.0f + Growth);
+	float ScaledHP = Enemy->GetStatComponent()->GetStat(EStat::MaxHP) * (1.0f + Growth);
 
 	return ScaledHP;
 }

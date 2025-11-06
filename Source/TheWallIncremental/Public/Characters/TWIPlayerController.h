@@ -7,6 +7,11 @@
 
 class UTWIAbilityContainer;
 
+/**
+ * Class representing the player controller for the project.
+ * This class extends APlayerController and is responsible for handling player input,
+ * managing abilities, and interacting with the game's UI.
+ */
 UCLASS()
 class ATWIPlayerController : public APlayerController
 {
@@ -16,12 +21,14 @@ protected:
 	virtual void BeginPlay() override;
 	virtual void SetupInputComponent() override;
 
+	// ====== Functions ======
 	void OnPrimaryClick();
 	bool GetMouseWorldHit(FVector& OutLocation) const;
 	
 public:
 	ATWIPlayerController();
 
+	// ====== Variables ======
 	UPROPERTY(EditAnywhere, Category="Enhanced Input")
 	UInputMappingContext* InputMappingContext;
 
@@ -40,6 +47,7 @@ public:
 	UPROPERTY(BlueprintReadWrite, Category="UI")
 	UUserWidget* MainWidget;
 
+	// ====== Functions ======
 	UFUNCTION(BlueprintCallable, Category="Abilities")
 	void SelectAbility(UTWIAbilityContainer* Ability);
 	

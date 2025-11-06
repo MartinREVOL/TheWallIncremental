@@ -1,14 +1,18 @@
-﻿// Fill out your copyright notice in the Description page of Project Settings.
-
-#pragma once
+﻿#pragma once
 
 #include "CoreMinimal.h"
+#include "TWISpawnZone.h"
 #include "Data/DataAsset/TWIWaveConfig.h"
 #include "Subsystems/WorldSubsystem.h"
 #include "TWIWaveSubsystem.generated.h"
 
 /**
- * 
+ * This class is implemented as a world subsystem to handle wave logic in the game. It coordinates
+ * enemy spawning, wave progression, and interactions with other components such as spawn zones,
+ * wave configuration, and the target wall.
+ *
+ * It provides a range of Blueprint-exposed functions to allow designers to control the wave
+ * system and query wave-related data.
  */
 UCLASS(Config=Engine)
 class THEWALLINCREMENTAL_API UTWIWaveSubsystem : public UWorldSubsystem
@@ -55,17 +59,17 @@ public:
 	float GetTimeBetweenEnemyDamage() const;
 
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "Wave")
-	int GetWaveIndex() { return WaveIndex; }
+	int GetWaveIndex() const { return WaveIndex; }
 
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "Wave")
-	float  GetTimeUntilNextWave() { return GetWorld()->GetTimerManager().GetTimerRemaining(NextWaveHandle); }
+	float  GetTimeUntilNextWave() const { return GetWorld()->GetTimerManager().GetTimerRemaining(NextWaveHandle); }
 
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "Wave")
-	float GetWaveDuration() { return WaveConfig->TimeBetweenWaves; }
+	float GetWaveDuration() const { return WaveConfig->TimeBetweenWaves; }
 
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "Wave")
-	float GetMinGoldWhenEnemyKilled() { return WaveConfig->MinGoldWhenEnemyKilled; }
+	float GetMinGoldWhenEnemyKilled() const { return WaveConfig->MinGoldWhenEnemyKilled; }
 
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "Wave")
-	float GetMaxGoldWhenEnemyKilled() { return WaveConfig->MaxGoldWhenEnemyKilled; }
+	float GetMaxGoldWhenEnemyKilled() const { return WaveConfig->MaxGoldWhenEnemyKilled; }
 };

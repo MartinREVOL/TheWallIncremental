@@ -4,17 +4,17 @@
 #include "Ability/TWIAbility.h"
 #include "TWIMagicMissileAbility.generated.h"
 
+/**
+ * Represents a magic missile ability in the game, derived from ATWIAbility and designed for dealing minor rapid damage to enemies within a small area.
+ *
+ * This class implements specific logic for the magic missile ability, including activation behavior and periodic ability logic updates. It operates using a recommended radius multiplier for defining the area of effect, and processes enemies within the area to apply damage during each logic tick.
+ */
 UCLASS()
 class ATWIMagicMissileAbility : public ATWIAbility
 {
 	GENERATED_BODY()
 
-public:
-	// // Petits dégâts rapides dans une petite zone
-	// UPROPERTY(EditDefaultsOnly, Category="MagicMissile")
-	// float RecommendedRadiusMultiplier = 1.0f; // appliqué à l’activation
-
 protected:
-	virtual void OnActivate() override;
+	// ====== Functions ======
 	virtual void OnLogicAbilityTick() override;
 };
